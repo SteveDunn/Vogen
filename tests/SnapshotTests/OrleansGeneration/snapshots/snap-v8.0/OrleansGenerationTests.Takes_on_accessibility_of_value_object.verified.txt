@@ -43,6 +43,7 @@ internal sealed class AgeOrleansSerializer : global::Orleans.Serialization.Codec
         global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof(Age), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
 
+        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         var baseCodec = writer.Session.CodecProvider.GetCodec<global::System.Int32>();
         baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
         writer.WriteEndObject();
@@ -149,6 +150,7 @@ public sealed class NameOrleansSerializer : global::Orleans.Serialization.Codecs
         global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof(Name), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
 
+        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         var baseCodec = writer.Session.CodecProvider.GetCodec<global::System.String>();
         baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
         writer.WriteEndObject();

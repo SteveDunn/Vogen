@@ -102,4 +102,28 @@ public class OrleansGenerationTests
             .IgnoreInitialCompilationErrors()
             .RunOn(TargetFramework.Net8_0);
     }
+
+    [Fact]
+    public async Task Generates_for_nullable_string_value_object()
+    {
+        // Regression test for issue #887
+        // https://github.com/SteveDunn/Vogen/issues/887
+        var source = """
+                     using System;
+                     using Vogen;
+
+                     [assembly: VogenDefaults(conversions: Conversions.Orleans)]
+
+                     namespace OrleansTests;
+
+                     [ValueObject<string>]
+                     public partial struct OrderId;
+                     """;
+
+        await new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource(source)
+            .WithPackage(new NuGetPackage("Microsoft.Orleans.Serialization", "8.2.0", string.Empty))
+            .IgnoreInitialCompilationErrors()
+            .RunOn(TargetFramework.Net8_0);
+    }
 }

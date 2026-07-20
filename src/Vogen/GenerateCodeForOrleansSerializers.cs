@@ -65,6 +65,7 @@ internal class GenerateCodeForOrleansSerializers
                       global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
                       writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof({{item.VoTypeName}}), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
 
+                      global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
                       var baseCodec = writer.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
                       baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
                       writer.WriteEndObject();

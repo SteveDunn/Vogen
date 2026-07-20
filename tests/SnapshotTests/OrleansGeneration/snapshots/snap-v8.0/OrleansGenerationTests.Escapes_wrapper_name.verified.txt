@@ -43,6 +43,7 @@ internal sealed class classOrleansSerializer : global::Orleans.Serialization.Cod
         global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof(@class), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
 
+        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         var baseCodec = writer.Session.CodecProvider.GetCodec<global::System.Int32>();
         baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
         writer.WriteEndObject();
