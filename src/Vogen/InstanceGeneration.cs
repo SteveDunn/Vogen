@@ -150,7 +150,16 @@ public static class InstanceGeneration
                     return new(true, FormattableString.Invariant($"{c}m"));
                 }
 
-                return new(true, FormattableString.Invariant($"{Convert.ToDecimal(propertyValue, CultureInfo.InvariantCulture)}m"));
+                // Preserve pre-.NET 11 conversion precision regardless of the compiler host.
+                var culture = CultureInfo.InvariantCulture;
+                var number = propertyValue switch
+                {
+                    float f => decimal.Parse(f.ToString("G7", culture), NumberStyles.Float, culture),
+                    double d => decimal.Parse(d.ToString("G15", culture), NumberStyles.Float, culture),
+                    _ => Convert.ToDecimal(propertyValue, culture)
+                };
+
+                return new(true, FormattableString.Invariant($"{number}m"));
             }
 
             if (underlyingType == typeof(double).FullName)

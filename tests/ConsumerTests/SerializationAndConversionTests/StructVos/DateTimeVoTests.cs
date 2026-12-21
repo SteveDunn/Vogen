@@ -102,6 +102,31 @@ public class DateTimeVoTests
         Assert.Equal(vo, deserializedVo);
     }
 
+    [Theory]
+    [InlineData("2026-12-07T20:50:03")]               // Unspecified: no offset in the payload
+    [InlineData("2026-12-07T20:50:03+08:00")]         // an explicit offset
+    [InlineData("2026-12-07T20:50:03.1234567-01:00")] // an explicit offset with fractions
+    public void SystemTextJson_Deserialize_KeepsTheDateTimeItWasGiven(string json)
+    {
+        var deserialized = SystemTextJsonSerializer.Deserialize<SystemTextJsonDateTimeVo>($"\"{json}\"");
+
+        deserialized.Value.Should().Be(DateTime.Parse(json, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+    }
+
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Local)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void SystemTextJson_Serialize_KeepsTheDateTimeKindAndWallClock(DateTimeKind kind)
+    {
+        var value = new DateTime(2026, 12, 7, 20, 50, 03, kind);
+
+        var serialized = SystemTextJsonSerializer.Serialize(SystemTextJsonDateTimeVo.From(value));
+
+        serialized.Should().Be(SystemTextJsonSerializer.Serialize(value));
+        SystemTextJsonSerializer.Deserialize<SystemTextJsonDateTimeVo>(serialized).Value.Should().Be(value);
+    }
+
     [Fact]
     public void CanSerializeToString_WithBothJsonConverters()
     {
