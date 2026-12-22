@@ -1,6 +1,7 @@
 using System.Text;
 using Analyzer.Utilities.Extensions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Vogen.Generators;
 
 namespace Vogen;
@@ -38,10 +39,8 @@ public static class GenerateCodeForTryFormat
     public static string GenerateAnyHoistedTryFormatMethods(GenerationParameters parameters)
     {
         StringBuilder sb = new StringBuilder();
-        // #nullable enable (not disable) so that hoisted IFormattable/ISpanFormattable members carry
-        // their nullable annotations; consumers tracking their public API with PublicApiAnalyzers
-        // otherwise get RS0041 "oblivious reference types" on these members (#980).
-        sb.AppendLine("#nullable enable");
+        bool supportsNullableAnnotations = parameters.WorkItem.LanguageVersion >= LanguageVersion.CSharp8;
+        sb.AppendLine(supportsNullableAnnotations ? "#nullable enable" : "#nullable disable");
 
         BuildFor(sb, parameters, parameters.VogenKnownSymbols.IFormattable, FormattableType.ToString );
         BuildFor(sb, parameters, parameters.VogenKnownSymbols.ISpanFormattable, FormattableType.TryFormat);
@@ -91,7 +90,7 @@ public static class GenerateCodeForTryFormat
 
                     return "return default!";
                 },
-                emitNullableAware: true);
+                signatureSource: parameters.WorkItem.LanguageVersion >= LanguageVersion.CSharp8 ? eachInterfaceMethod : null);
             
             sb.AppendLine(hoistMethodFromPrimitive);
         }

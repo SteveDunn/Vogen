@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using VerifyTests;
 
 namespace SnapshotTests;
@@ -10,13 +11,15 @@ public static class ModuleInitializer
     {
         VerifySourceGenerators.Initialize();
 
+        var vogenAttribute = new Regex(
+            @"\[global::System\.CodeDom\.Compiler\.GeneratedCodeAttribute\(""Vogen"", ""[0-9]+(?:\.[0-9]+){3}""\)\]");
+
         VerifierSettings.AddScrubber(s =>
         {
-            s.Replace("[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"0.0.0.0\")]",
+            // Keep the extra indentation used by existing snapshots.
+            var scrubbed = vogenAttribute.Replace(s.ToString(),
                 "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
-
-            s.Replace("[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"8.0.0.0\")]",
-                "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
+            s.Clear().Append(scrubbed);
         });
     }
 }

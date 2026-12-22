@@ -19,31 +19,21 @@ public static class Hoisting
     /// <param name="methodSymbol">The method to copy the signature from.</param>
     /// <param name="interfaceSymbol">The interface</param>
     /// <param name="bodyBuilder"></param>
-    /// <param name="emitNullableAware">
-    /// When true, parameter types keep their nullable reference type annotations (e.g. <c>IFormatProvider?</c>)
-    /// instead of being stripped, for hoists emitted inside a <c>#nullable enable</c> region.
+    /// <param name="signatureSource">
+    /// The implemented interface member supplying nullable-aware return and parameter types, if required.
     /// </param>
     /// <returns></returns>
     public static string HoistMethodFromPrimitive(
         IMethodSymbol methodSymbol,
         INamedTypeSymbol interfaceSymbol,
         Func<string, string, string> bodyBuilder,
-        bool emitNullableAware = false)
+        IMethodSymbol? signatureSource = null)
     {
         var sb = new StringBuilder();
 
         bool isExplicitInterfaceImplementation = methodSymbol.IsImplementationOfAnyExplicitInterfaceMember();
 
-        // In nullable-aware mode the emitted signature must match the interface contract, so
-        // parameter nullability comes from the interface method, not from the primitive's
-        // implementation (whose parameters may be oblivious in metadata).
-        IMethodSymbol? signatureSource = null;
-        if (emitNullableAware)
-        {
-            signatureSource = methodSymbol.ExplicitInterfaceImplementations.FirstOrDefault()
-                ?? interfaceSymbol.GetJustMethods().FirstOrDefault(m =>
-                    m.Name == methodSymbol.Name && m.Parameters.Length == methodSymbol.Parameters.Length);
-        }
+        bool emitNullableAware = signatureSource is not null;
 
         var inheritDocRef = isExplicitInterfaceImplementation
             ? interfaceSymbol.ToString()
@@ -88,16 +78,11 @@ public static class Hoisting
 
             // In nullable-aware mode the parameter type (including any NRT annotation) comes from the
             // interface contract; otherwise annotations are stripped for emission under #nullable disable.
-            ITypeSymbol paramTypeSymbol = eachParam.Type;
-            if (emitNullableAware && signatureSource is not null && paramIndex < signatureSource.Parameters.Length)
-            {
-                paramTypeSymbol = signatureSource.Parameters[paramIndex].Type;
-            }
+            ITypeSymbol paramTypeSymbol = signatureSource?.Parameters[paramIndex].Type ?? eachParam.Type;
 
             string typeAsText = paramTypeSymbol.ToDisplayString(
                 emitNullableAware ? DisplayFormats.SymbolFormatWhenNullabilityIsOn : DisplayFormats.SymbolFormatWhenNullabilityIsOff);
 
-            //var paramType = eachParam.Type;
 
             parameterBuilder.Append($"{refKind} {typeAsText} {parameterName}");
             nameAndRefKinds.Add(new(parameterName, refKind));

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Vogen.Types;
 
 namespace Vogen;
@@ -36,6 +37,7 @@ internal class GenerateCodeForSystemTextJsonConverterFactories
             $$"""
 
             {{GeneratedCodeSegments.Preamble}}
+            {{(compilation is CSharpCompilation { LanguageVersion: >= LanguageVersion.CSharp8 } ? "#nullable enable annotations" : "")}}
             
             namespace {{fullNamespace}}
             {
