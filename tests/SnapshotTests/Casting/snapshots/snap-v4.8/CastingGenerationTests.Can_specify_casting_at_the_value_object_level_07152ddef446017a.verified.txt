@@ -22,6 +22,7 @@
 #pragma warning disable CS1591
 // Suppress warnings about CS8767 : Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
 #pragma warning disable CS8767
+#nullable enable annotations
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -305,7 +306,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             return From(r);
         }
 
-#nullable disable
+#nullable enable
         /// <inheritdoc cref = "System.DateTime.ToString(string, System.IFormatProvider)"/>
         public string ToString(string format, global::System.IFormatProvider provider)
         {
@@ -338,7 +339,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             }
         }
 
-#nullable disable
+#nullable enable
         /// <summary>
         /// Converts a _casting_public_partial_record_structExplicitExplicitSystem_DateTime to or from JSON.
         /// </summary>
@@ -360,7 +361,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             /// </summary>
             public override _casting_public_partial_record_structExplicitExplicitSystem_DateTime ReadAsPropertyName(ref global::System.Text.Json.Utf8JsonReader reader, global::System.Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
             {
-                return DeserializeJson(global::System.DateTime.ParseExact(reader.GetString(), "O", global::System.Globalization.CultureInfo.InvariantCulture, global::System.Globalization.DateTimeStyles.RoundtripKind));
+                return DeserializeJson(global::System.DateTime.ParseExact(reader.GetString()!, "O", global::System.Globalization.CultureInfo.InvariantCulture, global::System.Globalization.DateTimeStyles.RoundtripKind));
             }
 
             public override void WriteAsPropertyName(global::System.Text.Json.Utf8JsonWriter writer, _casting_public_partial_record_structExplicitExplicitSystem_DateTime value, global::System.Text.Json.JsonSerializerOptions options)
