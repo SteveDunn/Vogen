@@ -126,4 +126,26 @@ public class OrleansGenerationTests
             .IgnoreInitialCompilationErrors()
             .RunOn(TargetFramework.Net8_0);
     }
+
+    [Fact]
+    public async Task Generates_direct_serializer_for_class_wrapping_string()
+    {
+        var source = """
+                     using System;
+                     using Vogen;
+
+                     [assembly: VogenDefaults(conversions: Conversions.Orleans)]
+
+                     namespace OrleansTests;
+
+                     [ValueObject<string>]
+                     public partial class CustomerName;
+                     """;
+
+        await new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource(source)
+            .WithPackage(new NuGetPackage("Microsoft.Orleans.Serialization", "8.2.0", string.Empty))
+            .IgnoreInitialCompilationErrors()
+            .RunOn(TargetFramework.Net8_0);
+    }
 }

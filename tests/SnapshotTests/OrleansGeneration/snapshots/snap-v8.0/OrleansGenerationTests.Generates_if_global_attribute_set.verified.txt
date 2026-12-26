@@ -35,50 +35,17 @@ namespace OrleansTests;
     
 public sealed class AgeOrleansSerializer : global::Orleans.Serialization.Codecs.IFieldCodec<Age>
 {
-    private readonly global::System.Type CodecFieldType = typeof(global::System.Int32);
-
     public void WriteField<TBufferWriter>(ref global::Orleans.Serialization.Buffers.Writer<TBufferWriter> writer, uint fieldIdDelta, System.Type expectedType, Age value)
         where TBufferWriter : global::System.Buffers.IBufferWriter<byte>
     {
-        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
-        writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof(Age), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
-
-        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         var baseCodec = writer.Session.CodecProvider.GetCodec<global::System.Int32>();
-        baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
-        writer.WriteEndObject();
+        baseCodec.WriteField(ref writer, fieldIdDelta, typeof(global::System.Int32), value.Value);
     }
- 
+
     public Age ReadValue<TInput>(ref global::Orleans.Serialization.Buffers.Reader<TInput> reader, global::Orleans.Serialization.WireProtocol.Field field)
     {
-        field.EnsureWireTypeTagDelimited();
-        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(reader.Session);
-
         var baseCodec = reader.Session.CodecProvider.GetCodec<global::System.Int32>();
-        var baseValue = default(global::System.Int32);
-        uint fieldId = 0;
-
-        while (true)
-        {
-            var header = global::Orleans.Serialization.Codecs.FieldHeaderCodec.ReadFieldHeader(ref reader);
-
-            if (header.IsEndBaseOrEndObject)
-            {
-                break;
-            }
-
-            fieldId += header.FieldIdDelta;
-            
-            if (fieldId == 0)
-            {
-                baseValue = baseCodec.ReadValue(ref reader, header);
-            }
-            else
-            {
-                global::Orleans.Serialization.Codecs.ConsumeFieldExtension.ConsumeUnknownField(ref reader, header);
-            }
-        }
-
+        var baseValue = baseCodec.ReadValue(ref reader, field);
         return UnsafeDeserialize(default, baseValue);
     }
     
@@ -142,7 +109,7 @@ namespace OrleansTests;
     
 public sealed class NameOrleansSerializer : global::Orleans.Serialization.Codecs.IFieldCodec<Name>
 {
-    private readonly global::System.Type CodecFieldType = typeof(global::System.String);
+    private static readonly global::System.Type _codecFieldType = typeof(global::System.String);
 
     public void WriteField<TBufferWriter>(ref global::Orleans.Serialization.Buffers.Writer<TBufferWriter> writer, uint fieldIdDelta, System.Type expectedType, Name value)
         where TBufferWriter : global::System.Buffers.IBufferWriter<byte>
@@ -150,9 +117,8 @@ public sealed class NameOrleansSerializer : global::Orleans.Serialization.Codecs
         global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof(Name), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
 
-        global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
         var baseCodec = writer.Session.CodecProvider.GetCodec<global::System.String>();
-        baseCodec.WriteField(ref writer, 0, CodecFieldType, value.Value);
+        baseCodec.WriteField(ref writer, 0, _codecFieldType, value.Value);
         writer.WriteEndObject();
     }
  
