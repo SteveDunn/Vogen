@@ -4,21 +4,22 @@ using VerifyTests;
 
 namespace SnapshotTests;
 
-public static partial class ModuleInitializer
+public static class ModuleInitializer
 {
-    [GeneratedRegex(@"(\[global::System\.CodeDom\.Compiler\.GeneratedCodeAttribute\(""Vogen"", "")[^""]+(""\)\])")]
-    private static partial Regex GeneratedCodeVersionRegex();
-
     [ModuleInitializer]
     public static void Init()
     {
         VerifySourceGenerators.Initialize();
 
+        var vogenAttribute = new Regex(
+            @"\[global::System\.CodeDom\.Compiler\.GeneratedCodeAttribute\(""Vogen"", ""[0-9]+(?:\.[0-9]+){3}""\)\]");
+
         VerifierSettings.AddScrubber(s =>
         {
-            var scrubbed = GeneratedCodeVersionRegex().Replace(s.ToString(), "${1}1.0.0.0${2}");
-            s.Clear();
-            s.Append(scrubbed);
+            // Keep the extra indentation used by existing snapshots.
+            var scrubbed = vogenAttribute.Replace(s.ToString(),
+                "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
+            s.Clear().Append(scrubbed);
         });
     }
 }

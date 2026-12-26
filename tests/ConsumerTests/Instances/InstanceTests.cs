@@ -50,6 +50,8 @@ public readonly partial struct MyFloatInstance
 [Instance(name: "i2", value: 2.34)]
 [Instance(name: "i3", value: "3.45")]
 [Instance(name: "i4", value: '2')]
+[Instance(name: "SmallFloat", value: -1.2345678e-6f)]
+[Instance(name: "SmallDouble", value: 1.234567890123456e-8)]
 public readonly partial struct MyDecimalInstance
 {
 }
@@ -125,6 +127,13 @@ public class InstanceTests
             DateTimeOffsetInstance.ticks_as_long.Value.Should().Be(new DateTimeOffset(2022, 12, 13, 0, 0, 0, TimeSpan.Zero));
             DateTimeOffsetInstance.ticks_as_int.Value.Should().Be(new DateTimeOffset(2147483647, TimeSpan.Zero));
         }
+    }
+
+    [Fact]
+    public void Decimal_instances_preserve_float_and_double_conversion_precision()
+    {
+        MyDecimalInstance.SmallFloat.Value.Should().Be(-1.234568e-6m);
+        MyDecimalInstance.SmallDouble.Value.Should().Be(1.23456789012346e-8m);
     }
 
     [Fact]
