@@ -320,7 +320,7 @@ internal static class Age__Ext
 namespace Foo
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(HireDateSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(HireDateTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(HireDateDebugView))]
@@ -1001,7 +1001,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace Foo
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(NameSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(NameTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(NameDebugView))]
@@ -1530,7 +1530,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace Foo
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(AgeSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(AgeTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(AgeDebugView))]

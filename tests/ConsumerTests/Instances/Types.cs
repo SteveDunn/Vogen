@@ -102,4 +102,7 @@ public partial class MyRecordClassVoIntWithTwoInstanceOfInvalidAndUnspecified
     }
 }
 
+[ValueObject<uint>(conversions: Conversions.EfCoreValueConverter | Conversions.DapperTypeHandler | Conversions.SystemTextJson)]
+public partial struct UintVo { }
+
 

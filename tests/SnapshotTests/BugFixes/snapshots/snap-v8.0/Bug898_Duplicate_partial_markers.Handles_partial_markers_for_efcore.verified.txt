@@ -348,7 +348,7 @@ internal static class AnotherUserId__Ext
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -401,7 +401,7 @@ namespace generator
 namespace Whatever
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(CustomerIdSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(CustomerIdTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(CustomerIdDebugView))]
@@ -1206,7 +1206,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace Whatever
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(UserIdSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(UserIdTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(UserIdDebugView))]
@@ -2011,7 +2011,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace Whatever
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(AnotherUserIdSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(AnotherUserIdTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(AnotherUserIdDebugView))]

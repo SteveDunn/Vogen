@@ -164,7 +164,7 @@ public static class escapedTestspublic_sealed_partial_classConversions_Nonestrin
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -205,7 +205,7 @@ namespace generator
 namespace @class
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(escapedTestspublic_sealed_partial_classConversions_NonestringDebugView))]
     [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.String, Value = { _value }")]
     public sealed partial class escapedTestspublic_sealed_partial_classConversions_Nonestring : global::System.IEquatable<escapedTestspublic_sealed_partial_classConversions_Nonestring>, global::System.IEquatable<global::System.String>, global::System.IComparable<escapedTestspublic_sealed_partial_classConversions_Nonestring>, global::System.IComparable, global::System.IParsable<escapedTestspublic_sealed_partial_classConversions_Nonestring>, global::System.IConvertible

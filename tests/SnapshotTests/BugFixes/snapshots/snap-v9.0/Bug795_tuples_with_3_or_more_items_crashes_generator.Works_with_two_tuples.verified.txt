@@ -26,7 +26,7 @@
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -79,7 +79,7 @@ namespace generator
 namespace MyApp
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(FarmIdSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(FarmIdTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(FarmIdDebugView))]
@@ -870,7 +870,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace MyApp
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(FarmNameSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(FarmNameTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(FarmNameDebugView))]
@@ -1399,7 +1399,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 namespace MyApp
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(FarmSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(FarmTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(FarmDebugView))]
