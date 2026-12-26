@@ -25,7 +25,7 @@
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -66,7 +66,7 @@ namespace generator
 namespace @class
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(escapedTestspublic_readonly_partial_structConversions_Nonerecord__struct__float__decimalDebugView))]
     [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::@class.@record.@struct.@float.@decimal, Value = { _value }")]
     // ReSharper disable once UnusedType.Global

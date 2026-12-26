@@ -25,7 +25,7 @@
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -64,7 +64,7 @@ namespace generator
 // Suppress warnings about CS8767 : Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
 #pragma warning disable CS8767
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
 [global::Newtonsoft.Json.JsonConverter(typeof(UserIdNewtonsoftJsonConverter))]
 [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(UserIdDebugView))]
 [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.String, Value = { _value }")]
@@ -519,7 +519,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 // Suppress warnings about CS8767 : Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
 #pragma warning disable CS8767
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
 [global::Newtonsoft.Json.JsonConverter(typeof(ProductIdNewtonsoftJsonConverter))]
 [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(ProductIdDebugView))]
 [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Int32, Value = { _value }")]
@@ -1015,7 +1015,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 // Suppress warnings about CS8767 : Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
 #pragma warning disable CS8767
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
 [global::Newtonsoft.Json.JsonConverter(typeof(PriceNewtonsoftJsonConverter))]
 [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(PriceDebugView))]
 [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Decimal, Value = { _value }")]

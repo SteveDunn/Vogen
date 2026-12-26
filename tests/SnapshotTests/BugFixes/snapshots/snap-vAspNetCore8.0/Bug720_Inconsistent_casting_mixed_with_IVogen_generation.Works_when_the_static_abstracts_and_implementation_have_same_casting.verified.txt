@@ -25,7 +25,7 @@
 using System.Reflection;
 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
 public class VogenSchemaFilterMapVogenTypesIngenerator : global::Swashbuckle.AspNetCore.SwaggerGen.ISchemaFilter
 {
     private const BindingFlags _flags = BindingFlags.Public | BindingFlags.Instance;
@@ -184,7 +184,7 @@ public interface IVogen<TSelf, TPrimitive>
 namespace generator
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     public class VogenTypesFactory : global::System.Text.Json.Serialization.JsonConverterFactory
     {
         public VogenTypesFactory()
@@ -229,7 +229,7 @@ namespace generator
 namespace MyApp
 {
     [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Vogen", "1.0.0.0")]
     [global::System.Text.Json.Serialization.JsonConverter(typeof(ToDoItemIdSystemTextJsonConverter))]
     [global::System.ComponentModel.TypeConverter(typeof(ToDoItemIdTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(ToDoItemIdDebugView))]

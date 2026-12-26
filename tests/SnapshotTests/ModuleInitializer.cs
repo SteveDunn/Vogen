@@ -1,10 +1,14 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using VerifyTests;
 
 namespace SnapshotTests;
 
-public static class ModuleInitializer
+public static partial class ModuleInitializer
 {
+    [GeneratedRegex(@"(\[global::System\.CodeDom\.Compiler\.GeneratedCodeAttribute\(""Vogen"", "")[^""]+(""\)\])")]
+    private static partial Regex GeneratedCodeVersionRegex();
+
     [ModuleInitializer]
     public static void Init()
     {
@@ -12,11 +16,9 @@ public static class ModuleInitializer
 
         VerifierSettings.AddScrubber(s =>
         {
-            s.Replace("[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"0.0.0.0\")]",
-                "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
-
-            s.Replace("[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"8.0.0.0\")]",
-                "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
+            var scrubbed = GeneratedCodeVersionRegex().Replace(s.ToString(), "${1}1.0.0.0${2}");
+            s.Clear();
+            s.Append(scrubbed);
         });
     }
 }
