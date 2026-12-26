@@ -41,8 +41,8 @@ public class TemplatesTests
         private static readonly Type[] _types =
         [
             typeof(bool), typeof(byte), typeof(char), typeof(DateOnly), typeof(DateTime), typeof(DateTimeOffset), typeof(decimal),
-            typeof(double), typeof(float), typeof(Guid), typeof(int), typeof(long), typeof(short), typeof(string),
-            typeof(TimeOnly)
+            typeof(double), typeof(float), typeof(Guid), typeof(int), typeof(long), typeof(sbyte), typeof(short), typeof(string),
+            typeof(TimeOnly), typeof(TimeSpan), typeof(ushort), typeof(uint), typeof(ulong)
         ];
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -69,7 +69,7 @@ public class TemplatesTests
 
         private static readonly string[] _technologies =
         [
-            "DapperTypeHandler", "LinqToDbValueConverter", "SystemTextJsonConverter", "TypeConverter"
+            "DapperTypeHandler", "LinqToDbValueConverter", "NewtonsoftJsonConverter", "SystemTextJsonConverter", "TypeConverter"
         ];
     }
 

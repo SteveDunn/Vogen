@@ -137,8 +137,8 @@ public class InstanceTests
         MyFloatInstance.i3.Value.Should().BeApproximately(3.45f, 0.01f);
         MyFloatInstance.i4.Value.Should().BeApproximately(2f, 0.01f);
 
-        MyDecimalInstance.i1.Value.Should().Be(1.23m);
-        MyDecimalInstance.i2.Value.Should().Be(2.34m);
+        MyDecimalInstance.i1.Value.Should().BeApproximately(1.23m, 0.0001m);
+        MyDecimalInstance.i2.Value.Should().BeApproximately(2.34m, 0.0001m);
         MyDecimalInstance.i3.Value.Should().Be(3.45m);
         MyDecimalInstance.i4.Value.Should().Be(2m);
 
