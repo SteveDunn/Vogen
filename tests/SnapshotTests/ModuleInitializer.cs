@@ -16,9 +16,8 @@ public static class ModuleInitializer
 
         VerifierSettings.AddScrubber(s =>
         {
-            // Keep the extra indentation used by existing snapshots.
             var scrubbed = vogenAttribute.Replace(s.ToString(),
-                "    [global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
+                "[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"Vogen\", \"1.0.0.0\")]");
             s.Clear().Append(scrubbed);
         });
     }
