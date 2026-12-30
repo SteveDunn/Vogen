@@ -498,7 +498,17 @@ internal static class Util
     }
 
     /// <summary>
-    /// Generates PolyType marshaler class if PolyType.TypeShapeAttribute is available in the compilation
+    /// Generates PolyType marshaler class if PolyType.TypeShapeAttribute is available in the compilation.
+    /// <para>
+    /// PolyType's <c>IMarshaler&lt;TSource, TTarget&gt;</c> declares both directions as nullable, and serializers such as
+    /// Nerdbank.MessagePack hand a <c>null</c> straight to the marshaler instead of intercepting it. A reference-type value
+    /// object must therefore pass <c>null</c> through in both directions; otherwise serializing a null field throws in
+    /// <c>Marshal</c>, and a null payload fails validation in <c>Unmarshal</c>.
+    /// </para>
+    /// <para>
+    /// The nullable annotations are left out on purpose: the generated code sits in a <c>#nullable disable</c> block, and a
+    /// marshaler written without annotations matches PolyType's nullable interface either way.
+    /// </para>
     /// </summary>
     public static string GeneratePolyTypeMarshalerIfAvailable(VogenKnownSymbols knownSymbols, VoWorkItem item)
     {
@@ -507,16 +517,38 @@ internal static class Util
             return string.Empty;
         }
 
-        var typeName = item.VoTypeName;
-        var underlyingType = item.UnderlyingTypeFullName;
+        string typeName = item.VoTypeName;
+        string underlyingType = item.UnderlyingTypeFullName;
 
-        return $@"
+        // A value-type value object is represented by PolyType as an optional type shape, and PolyType handles the null
+        // outside the marshaler, so its signature stays as it was.
+        if (!item.IsTheWrapperAReferenceType)
+        {
+            return Generate(typeName, underlyingType, "value.Value", "From(value)");
+        }
+
+        // `TTarget?` on an unconstrained type parameter means `TTarget` when it is a value type, so a value-type
+        // underlying type has to be wrapped in a nullable to be able to carry the null on the wire.
+        if (item.IsTheUnderlyingAValueType)
+        {
+            string boxedType = $"{underlyingType}?";
+            return Generate(
+                typeName,
+                boxedType,
+                "value?.Value",
+                "value is { } underlying ? From(underlying) : null");
+        }
+
+        return Generate(typeName, underlyingType, "value?.Value", "value is null ? null : From(value)");
+
+        static string Generate(string typeName, string surrogateType, string marshalBody, string unmarshalBody) =>
+            $@"
         #nullable disable
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public sealed class PolyTypeMarshaler : global::PolyType.IMarshaler<{typeName}, {underlyingType}>
+        public sealed class PolyTypeMarshaler : global::PolyType.IMarshaler<{typeName}, {surrogateType}>
         {{
-            {underlyingType} global::PolyType.IMarshaler<{typeName}, {underlyingType}>.Marshal({typeName} value) => value.Value;
-            {typeName} global::PolyType.IMarshaler<{typeName}, {underlyingType}>.Unmarshal({underlyingType} value) => From(value);
+            {surrogateType} global::PolyType.IMarshaler<{typeName}, {surrogateType}>.Marshal({typeName} value) => {marshalBody};
+            {typeName} global::PolyType.IMarshaler<{typeName}, {surrogateType}>.Unmarshal({surrogateType} value) => {unmarshalBody};
         }}
         #nullable restore";
     }
