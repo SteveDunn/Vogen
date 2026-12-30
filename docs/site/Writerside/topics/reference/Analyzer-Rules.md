@@ -44,6 +44,9 @@ Vogen emits diagnostics from both its source generator and its Roslyn analyzers.
 | VOG038 | Info | Value Object member should be initialized |
 | VOG039 | Warning | `StringDefaultComparison` has no effect |
 | VOG040 | Error | Calling `GetValueOrDefault()` on a nullable Value Object is prohibited |
+| VOG041 | Error | NormalizeParsed method must be static |
+| VOG042 | Error | NormalizeParsed method must return a string |
+| VOG043 | Error | NormalizeParsed method must take one string parameter |
 
 ---
 
