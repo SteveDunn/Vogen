@@ -17,26 +17,24 @@ All types of contributions are encouraged and valued. See the [Table of Contents
 - [Code of Conduct](#code-of-conduct)
 - [I Have a Question](#i-have-a-question)
 - [I Want To Contribute](#i-want-to-contribute)
+  - [AI-Assisted Contributions](#ai-assisted-contributions)
   - [Reporting Bugs](#reporting-bugs)
   - [Suggesting Enhancements](#suggesting-enhancements)
   - [Your First Code Contribution](#your-first-code-contribution)
   - [Improving The Documentation](#improving-the-documentation)
-- [Styleguides](#styleguides)
-  - [Commit Messages](#commit-messages)
-- [Join The Project Team](#join-the-project-team)
 
 
 ## Code of Conduct
 
 This project and everyone participating in it is governed by the
-[Vogen Code of Conduct](https://github.com/SteveDunn/CODE_OF_CONDUCT.md).
+[Vogen Code of Conduct](CODE_OF_CONDUCT.md).
 By participating, you are expected to uphold this code. Please report unacceptable behavior
 to <steve@dunnhq.com>.
 
 
 ## I Have a Question
 
-> If you want to ask a question, we assume that you have read the available [Documentation](https://github.com/SteveDunn/Vogen/wiki).
+> If you want to ask a question, we assume that you have read the available [Documentation](https://stevedunn.github.io/Vogen/vogen.html).
 
 Before you ask a question, it is best to search for existing [Issues](https://github.com/SteveDunn/Vogen/issues) that might help you. In case you have found a suitable issue and still need clarification, you can write your question in this issue. It is also advisable to search the internet for answers first.
 
@@ -44,7 +42,7 @@ If you then still feel the need to ask a question and need clarification, we rec
 
 - Open an [Issue](https://github.com/SteveDunn/Vogen/issues/new).
 - Provide as much context as you can about what you're running into.
-- Provide project and platform versions (nodejs, npm, etc), depending on what seems relevant.
+- Provide project and platform versions (.NET SDK, target framework, IDE, etc.), depending on what seems relevant.
 
 We will then take care of the issue as soon as possible.
 
@@ -65,8 +63,20 @@ Depending on how large the project is, you may want to outsource the questioning
 
 ## I Want To Contribute
 
-> ### Legal Notice <!-- omit in toc -->
-> When contributing to this project, you must agree that you have authored 100% of the content, that you have the necessary rights to the content and that the content you contribute may be provided under the project license.
+> ### Licensing Notice <!-- omit in toc -->
+> By contributing to this project, you confirm that you have the right to submit the contribution and that it may be provided under the project's [Apache License 2.0](LICENSE) (without introducing third-party code under incompatible licenses). Contributions prepared with the help of AI tools are welcome — see [AI-Assisted Contributions](#ai-assisted-contributions) below.
+
+### AI-Assisted Contributions
+
+AI coding assistants and tools (such as GitHub Copilot, Claude, ChatGPT, etc.) are welcome for helping with issue analysis, bug fixes, tests, and documentation. This repository includes [`.github/copilot-instructions.md`](.github/copilot-instructions.md) to help AI tools understand Vogen's architecture, conventions, and test workflows.
+
+When submitting an AI-assisted pull request or analysis, we ask that you follow a few practical expectations:
+
+- **You own the contribution**: You remain responsible for every change you submit. Review and understand the diff, make sure it addresses the root cause cleanly, and be prepared to answer questions or iterate during code review.
+- **Verify locally**: Build the solution and run the relevant tests (unit, analyzer, snapshot, and/or consumer tests as appropriate) yourself before opening a PR. Please do not submit unreviewed or untested AI-generated output.
+- **Keep changes focused**: Review AI-generated diffs to remove unrelated refactors, noisy comments, or speculative changes that aren't needed for the issue.
+- **Be transparent**: If AI tools were used substantially to investigate the issue or draft the PR, a brief note in the PR description (for example, what was AI-assisted and how you verified it) is appreciated. There is no stigma — it simply helps maintainers review effectively.
+- **Respect licensing**: Ensure your submission does not reproduce copyrighted third-party code under licenses incompatible with this project's [Apache License 2.0](LICENSE).
 
 ### Reporting Bugs
 
@@ -76,8 +86,8 @@ Depending on how large the project is, you may want to outsource the questioning
 A good bug report shouldn't leave others needing to chase you up for more information. Therefore, we ask you to investigate carefully, collect information and describe the issue in detail in your report. Please complete the following steps in advance to help us fix any potential bug as fast as possible.
 
 - Make sure that you are using the latest version.
-- Determine if your bug is really a bug and not an error on your side e.g. using incompatible environment components/versions (Make sure that you have read the [documentation](https://github.com/SteveDunn/Vogen/wiki). If you are looking for support, you might want to check [this section](#i-have-a-question)).
-- To see if other users have experienced (and potentially already solved) the same issue you are having, check if there is not already a bug report existing for your bug or error in the [bug tracker](https://github.com/SteveDunn/Vogenissues?q=label%3Abug).
+- Determine if your bug is really a bug and not an error on your side e.g. using incompatible environment components/versions (Make sure that you have read the [documentation](https://stevedunn.github.io/Vogen/vogen.html). If you are looking for support, you might want to check [this section](#i-have-a-question)).
+- To see if other users have experienced (and potentially already solved) the same issue you are having, check if there is not already a bug report existing for your bug or error in the [bug tracker](https://github.com/SteveDunn/Vogen/issues?q=label%3Abug).
 - Also make sure to search the internet (including Stack Overflow) to see if users outside of the GitHub community have discussed the issue.
 - Collect information about the bug:
   - Stack trace (Traceback)
@@ -116,7 +126,7 @@ This section guides you through submitting an enhancement suggestion for Vogen, 
 #### Before Submitting an Enhancement
 
 - Make sure that you are using the latest version.
-- Read the [documentation](https://github.com/SteveDunn/Vogen/wiki) carefully and find out if the functionality is already covered, maybe by an individual configuration.
+- Read the [documentation](https://stevedunn.github.io/Vogen/vogen.html) carefully and find out if the functionality is already covered, maybe by an individual configuration.
 - Perform a [search](https://github.com/SteveDunn/Vogen/issues) to see if the enhancement has already been suggested. If it has, add a comment to the existing issue instead of opening a new one.
 - Find out whether your idea fits with the scope and aims of the project. It's up to you to make a strong case to convince the project's developers of the merits of this feature. Keep in mind that we want features that will be useful to the majority of our users and not just a small subset. If you're just targeting a minority of users, consider writing an add-on/plugin library.
 
@@ -128,22 +138,37 @@ Enhancement suggestions are tracked as [GitHub issues](https://github.com/SteveD
 - Use a **clear and descriptive title** for the issue to identify the suggestion.
 - Provide a **step-by-step description of the suggested enhancement** in as many details as possible.
 - **Describe the current behavior** and **explain which behavior you expected to see instead** and why. At this point you can also tell which alternatives do not work for you.
-- You may want to **include screenshots and animated GIFs** which help you demonstrate the steps or point out the part which the suggestion is related to. You can use [this tool](https://www.cockos.com/licecap/) to record GIFs on macOS and Windows, and [this tool](https://github.com/colinkeenan/silentcast) or [this tool](https://github.com/GNOME/byzanz) on Linux. <!-- this should only be included if the project has a GUI -->
+- Include **code examples** demonstrating the desired API or generated code where helpful.
 - **Explain why this enhancement would be useful** to most Vogen users. You may also want to point out the other projects that solved it better and which could serve as inspiration.
 
 <!-- You might want to create an issue template for enhancement suggestions that can be used as a guide and that defines the structure of the information to be included. If you do so, reference it here in the description. -->
 
 ### Your First Code Contribution
-Load the solution. The main types are in the `Generators` folder. From there you can follow backwards to see how the items that need generating are built up.
 
-Regarding tests: the main tests are the SnapshotTests and AnalyzerTests. These generate small C# programs in memory. SnapshotTests verify that the output is as expected. AnalyzerTests verify that there are/are not build errors and that any code fixers spot and fix the code correctly.
+All contributions, however small, are valued! If you want to make a small change, feel free to go ahead and raise a pull request directly. For larger changes:
 
-The SnapshotTests and AnalyzerTests, by default, run a subset of permutations so that they run quicker; e.g. they generate classes and structs, but not `readonly record struct`. They also generate and test a subset of types and conversions, e.g. they'll test `int` and `string`, but not `float`, `guid` etc.
-The other mode, 'thorough' tests many more scenarios/types/conversions, e.g. it'll test record struct with any number of combinations of underlying types and conversion. These take a long time to run. To run them, pass the switch `-p THOROUGH` to `dotnet test`. Thorough is during the CI build.
--->
+1. Check the [Issues](https://github.com/SteveDunn/Vogen/issues) page to see what needs to be implemented or fixed.
+2. Open an issue or comment on an existing one describing what you plan to contribute.
+3. Follow the coding guidelines below and raise a pull request linking to the issue.
+
+<!-- omit in toc -->
+#### Coding Guidelines
+
+- Projects use `.editorconfig` and treat warnings as errors. Please fix all warnings in any code you submit.
+- Include unit, analyzer, snapshot, and/or consumer tests for any code you write or change.
+
+<!-- omit in toc -->
+#### Navigating the Codebase and Running Tests
+
+Load `Vogen.sln`. The main types are in the `src/Vogen/Generators` folder. From there you can follow backwards to see how the items that need generating are built up. See [the detailed contributing guide](docs/site/Writerside/topics/how-to/Contributing.md) and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for a walkthrough of the project layout and build scripts (`Build.ps1` and `RunSnapshots.ps1`).
+
+Regarding tests: the main tests are `SnapshotTests` and `AnalyzerTests`. These generate small C# programs in memory. `SnapshotTests` verify that the output is as expected. `AnalyzerTests` verify that there are/are not build errors and that any code fixers spot and fix the code correctly.
+
+`SnapshotTests` and `AnalyzerTests`, by default, run a subset of permutations so that they run quicker; e.g. they generate classes and structs, but not `readonly record struct`. They also generate and test a subset of types and conversions, e.g. they'll test `int` and `string`, but not `float`, `guid` etc.
+The other mode, 'thorough', tests many more scenarios/types/conversions, e.g. it'll test record struct with any number of combinations of underlying types and conversions. These take a long time to run. To run them, pass `-p Thorough=true` to `dotnet build`/`dotnet test` (or run `.\RunSnapshots.ps1`). Thorough mode is used during the CI build.
 
 ### Improving The Documentation
-The documentation is severly lacking! Any help much appreciated.
+Documentation lives under [`docs/site/Writerside/topics/`](docs/site/Writerside/topics/) and is published to [https://stevedunn.github.io/Vogen/](https://stevedunn.github.io/Vogen/vogen.html). Improvements, examples, and fixes are always very welcome!
 
 <!-- omit in toc -->
 ## Attribution
