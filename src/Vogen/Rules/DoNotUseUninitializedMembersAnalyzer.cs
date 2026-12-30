@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Collections.Generic;
-using Vogen.Diagnostics;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -9,29 +7,43 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using Vogen.Diagnostics;
 
 namespace Vogen.Rules;
 
+/// <summary>
+/// An analyzer that reports when a field or property whose type is a Vogen Value Object is non-nullable,
+/// not marked <c>required</c>, not annotated with <see cref="MayBeUninitializedAttribute"/>, and is not
+/// initialized inline or in every constructor — which can lead to uninitialized Value Object instances
+/// at runtime.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class DoNotUseUninitializedMembersAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor _rule = new(
-        RuleIdentifiers.DoNotUseUninitializedMembers,
-        "Value Object property should be initialized",
-        "Property of Value Object type '{0}' is not nullable, not required, and has no initializer - this may result in an uninitialized Value Object at runtime",
+    // ReSharper disable once ArrangeObjectCreationWhenTypeEvident - current bug in Roslyn analyzer means it
+    // won't find this and will report:
+    // "error RS2002: Rule 'XYZ123' is part of the next unshipped analyzer release, but is not a supported diagnostic for any analyzer"
+    private static readonly DiagnosticDescriptor _rule = new DiagnosticDescriptor(
+        RuleIdentifiers.PropertyOfValueObjectShouldBeInitialized,
+        "Value Object member should be initialized",
+        "Member '{0}' of Value Object type '{1}' is not nullable, not required, and is not initialized - this may result in an uninitialized Value Object at runtime",
         RuleCategories.Usage,
-        DiagnosticSeverity.Warning,
+        DiagnosticSeverity.Info,
         isEnabledByDefault: true,
-        "A property whose type is a Value Object is not nullable, not marked 'required', and has no initializer. " +
-        "Creating an instance of the containing type without explicitly setting this property will produce an " +
-        "invalid (uninitialized) Value Object. Make the property nullable, add the 'required' modifier, or " +
-        "provide an initializer.");
+        description:
+        "A field or property whose type is a Value Object is not nullable, not marked 'required', and is not " +
+        "initialized inline or in all constructors. Creating an instance of the containing type without " +
+        "initializing this member will produce an invalid (uninitialized) Value Object. Make the member nullable, " +
+        "add the 'required' modifier, initialize it inline or in every constructor, or decorate it with [MayBeUninitialized].");
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [_rule];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(_rule);
 
     public override void Initialize(AnalysisContext context)
     {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Use Analyze | ReportDiagnostics so that user code inside Blazor/Razor-generated C# files is
+        // also checked. Non-Razor generated files are filtered out via VoFilter.IsInCodeThatShouldNotBeAnalyzed.
+        context.ConfigureGeneratedCodeAnalysis(
+            GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
         context.EnableConcurrentExecution();
 
         context.RegisterCompilationStartAction(OnCompilationStart);
@@ -40,217 +52,793 @@ public class DoNotUseUninitializedMembersAnalyzer : DiagnosticAnalyzer
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
         var vogenTargetCache = new ConcurrentDictionary<INamedTypeSymbol, bool>(SymbolEqualityComparer.Default);
+        var mayBeUninitializedAttribute =
+            context.Compilation.GetTypeByMetadataName("Vogen.MayBeUninitializedAttribute");
+        var setsUninitializedMembersAttribute =
+            context.Compilation.GetTypeByMetadataName("Vogen.SetsUninitializedMembersAttribute");
 
-        context.RegisterSyntaxNodeAction(x => AnalyzePropertyNode(x, vogenTargetCache), SyntaxKind.PropertyDeclaration);
-        context.RegisterSyntaxNodeAction(x => AnalyzeFieldNode(x, vogenTargetCache), SyntaxKind.FieldDeclaration);
+        context.RegisterSymbolStartAction(
+            symbolStartContext => OnNamedTypeStart(
+                symbolStartContext,
+                vogenTargetCache,
+                mayBeUninitializedAttribute,
+                setsUninitializedMembersAttribute),
+            SymbolKind.NamedType);
     }
 
-    private static void AnalyzePropertyNode(
-        SyntaxNodeAnalysisContext ctx,
+    private static void OnNamedTypeStart(
+        SymbolStartAnalysisContext context,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache,
+        INamedTypeSymbol? mayBeUninitializedAttribute,
+        INamedTypeSymbol? setsUninitializedMembersAttribute)
+    {
+        if (context.Symbol is not INamedTypeSymbol namedType)
+        {
+            return;
+        }
+
+        if (namedType.TypeKind is not (TypeKind.Class or TypeKind.Struct or TypeKind.Interface))
+        {
+            return;
+        }
+
+        // Skip Value Objects themselves — avoid flagging VO internals.
+        if (IsVogenValueObject(namedType, vogenTargetCache))
+        {
+            return;
+        }
+
+        // Fast bail-out: only register per-type actions if this type actually declares a non-nullable VO member.
+        if (!HasAnyPotentialValueObjectMember(namedType, vogenTargetCache))
+        {
+            return;
+        }
+
+        var candidateMembers = new ConcurrentBag<CandidateMember>();
+        var constructorSummaries = new ConcurrentDictionary<IMethodSymbol, ConstructorSummary>(SymbolEqualityComparer.Default);
+        var fieldToWrappingProperties = new ConcurrentDictionary<IFieldSymbol, ConcurrentBag<IPropertySymbol>>(SymbolEqualityComparer.Default);
+        var mayBeUninitializedBackingFields = new ConcurrentDictionary<IFieldSymbol, byte>(SymbolEqualityComparer.Default);
+
+        context.RegisterSyntaxNodeAction(
+            ctx => CollectPropertyCandidate(
+                ctx,
+                namedType,
+                vogenTargetCache,
+                mayBeUninitializedAttribute,
+                candidateMembers),
+            SyntaxKind.PropertyDeclaration);
+
+        context.RegisterSyntaxNodeAction(
+            ctx => CollectFieldCandidates(
+                ctx,
+                namedType,
+                vogenTargetCache,
+                mayBeUninitializedAttribute,
+                candidateMembers),
+            SyntaxKind.FieldDeclaration);
+
+        context.RegisterOperationBlockAction(
+            ctx => AnalyzeOperationBlock(
+                ctx,
+                namedType,
+                vogenTargetCache,
+                mayBeUninitializedAttribute,
+                constructorSummaries,
+                fieldToWrappingProperties,
+                mayBeUninitializedBackingFields));
+
+        context.RegisterSymbolEndAction(
+            ctx => ReportUninitializedMembers(
+                ctx,
+                namedType,
+                candidateMembers,
+                constructorSummaries,
+                fieldToWrappingProperties,
+                mayBeUninitializedBackingFields,
+                mayBeUninitializedAttribute,
+                setsUninitializedMembersAttribute));
+    }
+
+    private static bool HasAnyPotentialValueObjectMember(
+        INamedTypeSymbol namedType,
         ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache)
     {
-        if (ctx.ContainingSymbol is not IPropertySymbol property)
+        foreach (var member in namedType.GetMembers())
         {
-            throw new InvalidOperationException("Expected a property node, but got: " + ctx.Node.Kind());
+            switch (member)
+            {
+                case IPropertySymbol property
+                    when !property.IsRequired &&
+                         !property.IsIndexer &&
+                         !property.IsAbstract &&
+                         !property.IsExtern &&
+                         TryGetNonNullableValueObjectType(property.Type, property.NullableAnnotation, vogenTargetCache, out _):
+                    return true;
+
+                case IFieldSymbol field
+                    when !field.IsRequired &&
+                         !field.IsConst &&
+                         !field.IsImplicitlyDeclared &&
+                         TryGetNonNullableValueObjectType(field.Type, field.NullableAnnotation, vogenTargetCache, out _):
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private sealed class CandidateMember
+    {
+        public CandidateMember(ISymbol memberSymbol, string memberTypeName, Location location)
+        {
+            MemberSymbol = memberSymbol;
+            MemberTypeName = memberTypeName;
+            Location = location;
+        }
+
+        public ISymbol MemberSymbol { get; }
+        public string MemberTypeName { get; }
+        public Location Location { get; }
+    }
+
+    private sealed class ConstructorSummary
+    {
+        public ConstructorSummary(
+            ImmutableHashSet<ISymbol> assignedMembers,
+            bool alwaysThrows,
+            IMethodSymbol? chainedConstructor)
+        {
+            AssignedMembers = assignedMembers;
+            AlwaysThrows = alwaysThrows;
+            ChainedConstructor = chainedConstructor;
+        }
+
+        public ImmutableHashSet<ISymbol> AssignedMembers { get; }
+        public bool AlwaysThrows { get; }
+        public IMethodSymbol? ChainedConstructor { get; }
+    }
+
+    private static void CollectPropertyCandidate(
+        SyntaxNodeAnalysisContext ctx,
+        INamedTypeSymbol owningType,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache,
+        INamedTypeSymbol? mayBeUninitializedAttribute,
+        ConcurrentBag<CandidateMember> candidateMembers)
+    {
+        if (VoFilter.IsInCodeThatShouldNotBeAnalyzed(ctx.Node))
+        {
+            return;
         }
 
         var propertyDeclarationSyntax = (PropertyDeclarationSyntax) ctx.Node;
 
-
-        if (!CheckIfPropertyNeedsHandling(property, propertyDeclarationSyntax))
+        // Properties with an explicit initializer or expression body cannot be left uninitialized.
+        if (propertyDeclarationSyntax.Initializer is not null ||
+            propertyDeclarationSyntax.ExpressionBody is not null ||
+            propertyDeclarationSyntax.AccessorList is null)
         {
             return;
         }
 
-        if (property.Type is not INamedTypeSymbol namedMemberTypeSymbol)
+        // Fast syntax checks before hitting the semantic model.
+        if (propertyDeclarationSyntax.Modifiers.Any(SyntaxKind.RequiredKeyword) ||
+            propertyDeclarationSyntax.Modifiers.Any(SyntaxKind.AbstractKeyword) ||
+            propertyDeclarationSyntax.Modifiers.Any(SyntaxKind.ExternKeyword) ||
+            propertyDeclarationSyntax.Type is NullableTypeSyntax)
         {
             return;
         }
 
-        AnalyzeMemberNode(ctx, property, namedMemberTypeSymbol, vogenTargetCache);
+        // Skip partial property defining declarations (C# 13+); the implementing part defines any storage.
+        if (propertyDeclarationSyntax.Modifiers.Any(SyntaxKind.PartialKeyword) &&
+            HasOnlySemicolonAccessors(propertyDeclarationSyntax))
+        {
+            return;
+        }
+
+        if (ctx.SemanticModel.GetDeclaredSymbol(propertyDeclarationSyntax, ctx.CancellationToken) is not IPropertySymbol property)
+        {
+            return;
+        }
+
+        // Ignore members belonging to nested types; each nested type has its own SymbolStartAction.
+        if (!SymbolEqualityComparer.Default.Equals(property.ContainingType, owningType))
+        {
+            return;
+        }
+
+        if (property.IsRequired || property.IsIndexer || property.IsAbstract || property.IsExtern)
+        {
+            return;
+        }
+
+        if (!TryGetNonNullableValueObjectType(property.Type, property.NullableAnnotation, vogenTargetCache, out var memberTypeSymbol))
+        {
+            return;
+        }
+
+        // Only properties with a compiler-generated backing field (auto-properties and C# 14 field-backed
+        // properties) hold their own storage. Computed, forwarding, and manual-backing-field properties
+        // do not have their own uninitialized storage (any manual backing field is analyzed separately).
+        if (!HasCompilerGeneratedBackingField(property, owningType))
+        {
+            return;
+        }
+
+        if (IsAnnotatedWithMayBeUninitialized(property, mayBeUninitializedAttribute))
+        {
+            return;
+        }
+
+        var location = property.Locations.FirstOrDefault() ?? propertyDeclarationSyntax.Identifier.GetLocation();
+        candidateMembers.Add(new CandidateMember(property, memberTypeSymbol.Name, location));
     }
 
-    private static void AnalyzeFieldNode(
+    private static void CollectFieldCandidates(
         SyntaxNodeAnalysisContext ctx,
-        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache)
+        INamedTypeSymbol owningType,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache,
+        INamedTypeSymbol? mayBeUninitializedAttribute,
+        ConcurrentBag<CandidateMember> candidateMembers)
     {
-        if (ctx.ContainingSymbol is not IFieldSymbol field)
+        if (VoFilter.IsInCodeThatShouldNotBeAnalyzed(ctx.Node))
         {
-            throw new InvalidOperationException("Expected a property node, but got: " + ctx.Node.Kind());
+            return;
         }
 
         var fieldDeclarationSyntax = (FieldDeclarationSyntax) ctx.Node;
 
-        if (!CheckIfFieldNeedsHandling(field, fieldDeclarationSyntax))
+        // Fast syntax checks shared by all declarators in this field declaration.
+        if (fieldDeclarationSyntax.Modifiers.Any(SyntaxKind.ConstKeyword) ||
+            fieldDeclarationSyntax.Modifiers.Any(SyntaxKind.RequiredKeyword) ||
+            fieldDeclarationSyntax.Declaration.Type is NullableTypeSyntax)
         {
             return;
         }
 
-        if (field.Type is not INamedTypeSymbol namedMemberTypeSymbol)
+        foreach (var variableDeclarator in fieldDeclarationSyntax.Declaration.Variables)
         {
-            return;
-        }
+            // Fields with an inline initializer are safe.
+            if (variableDeclarator.Initializer is not null)
+            {
+                continue;
+            }
 
-        AnalyzeMemberNode(ctx, field, namedMemberTypeSymbol, vogenTargetCache);
+            if (ctx.SemanticModel.GetDeclaredSymbol(variableDeclarator, ctx.CancellationToken) is not IFieldSymbol field)
+            {
+                continue;
+            }
+
+            // Ignore members belonging to nested types; each nested type has its own SymbolStartAction.
+            if (!SymbolEqualityComparer.Default.Equals(field.ContainingType, owningType))
+            {
+                continue;
+            }
+
+            if (field.IsRequired || field.IsConst || field.IsImplicitlyDeclared)
+            {
+                continue;
+            }
+
+            if (!TryGetNonNullableValueObjectType(field.Type, field.NullableAnnotation, vogenTargetCache, out var memberTypeSymbol))
+            {
+                continue;
+            }
+
+            if (HasAttribute(field, mayBeUninitializedAttribute))
+            {
+                continue;
+            }
+
+            var location = field.Locations.FirstOrDefault() ?? variableDeclarator.Identifier.GetLocation();
+            candidateMembers.Add(new CandidateMember(field, memberTypeSymbol.Name, location));
+        }
     }
 
-    private static void AnalyzeMemberNode(
-        SyntaxNodeAnalysisContext ctx,
-        ISymbol memberSymbol,
-        INamedTypeSymbol memberTypeSymbol,
-        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache)
+    private static void AnalyzeOperationBlock(
+        OperationBlockAnalysisContext ctx,
+        INamedTypeSymbol owningType,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache,
+        INamedTypeSymbol? mayBeUninitializedAttribute,
+        ConcurrentDictionary<IMethodSymbol, ConstructorSummary> constructorSummaries,
+        ConcurrentDictionary<IFieldSymbol, ConcurrentBag<IPropertySymbol>> fieldToWrappingProperties,
+        ConcurrentDictionary<IFieldSymbol, byte> mayBeUninitializedBackingFields)
     {
-        if (IsAnnotatedWithMayBeUninitialized(memberSymbol))
+        if (ctx.OwningSymbol is not IMethodSymbol methodSymbol)
         {
             return;
         }
 
-        if (!CheckIfTypeNeedsHandling(memberTypeSymbol, vogenTargetCache))
+        // Ignore operations belonging to nested types; each nested type has its own SymbolStartAction.
+        if (!SymbolEqualityComparer.Default.Equals(methodSymbol.ContainingType, owningType))
         {
             return;
         }
 
-        // Get the class/struct this property is contained in
-        if (memberSymbol.ContainingSymbol is not INamedTypeSymbol containingType)
+        if (methodSymbol.MethodKind is MethodKind.Constructor or MethodKind.StaticConstructor)
         {
+            bool isStaticConstructor = methodSymbol.MethodKind == MethodKind.StaticConstructor;
+            IMethodSymbol? chainedConstructor = null;
+            var overallFlow = FlowState.Empty;
+            bool hasBody = false;
+
+            foreach (var operationBlock in ctx.OperationBlocks)
+            {
+                if (operationBlock is IConstructorBodyOperation ctorBody)
+                {
+                    chainedConstructor ??= ExtractChainedConstructor(ctorBody.Initializer);
+                    var body = ctorBody.BlockBody ?? ctorBody.ExpressionBody;
+                    if (body is not null)
+                    {
+                        hasBody = true;
+                        overallFlow = AnalyzeOperation(body, isStaticConstructor);
+                    }
+                }
+                else if (ExtractChainedConstructor(operationBlock) is { } target)
+                {
+                    chainedConstructor ??= target;
+                }
+                else if (operationBlock is IBlockOperation block)
+                {
+                    hasBody = true;
+                    overallFlow = AnalyzeOperation(block, isStaticConstructor);
+                }
+            }
+
+            var assignedMembers = ImmutableHashSet<ISymbol>.Empty.WithComparer(SymbolEqualityComparer.Default);
+            bool alwaysThrows = false;
+
+            if (hasBody)
+            {
+                var definite = overallFlow.GetDefinitelyAssignedOnNormalExit();
+                if (definite is null)
+                {
+                    alwaysThrows = true;
+                }
+                else
+                {
+                    assignedMembers = definite;
+                }
+            }
+
+            constructorSummaries[methodSymbol] = new ConstructorSummary(assignedMembers, alwaysThrows, chainedConstructor);
             return;
         }
 
-        var constructors = containingType.InstanceConstructors;
-        var staticConstructors = containingType.StaticConstructors;
-
-        if (IsMemberSafelyInitialized(ctx.SemanticModel, memberSymbol, staticConstructors, constructors))
+        if (methodSymbol.MethodKind == MethodKind.PropertySet &&
+            methodSymbol.AssociatedSymbol is IPropertySymbol setterProperty)
         {
+            if (setterProperty.Type is not INamedTypeSymbol propType ||
+                !IsVogenValueObject(propType, vogenTargetCache))
+            {
+                return;
+            }
+
+            foreach (var operationBlock in ctx.OperationBlocks)
+            {
+                var body = operationBlock switch
+                {
+                    IMethodBodyOperation methodBody => methodBody.BlockBody ?? methodBody.ExpressionBody,
+                    IBlockOperation block => block,
+                    _ => null
+                };
+
+                if (body is null)
+                {
+                    continue;
+                }
+
+                var flow = AnalyzeOperation(body, setterProperty.IsStatic);
+                var assigned = flow.GetDefinitelyAssignedOnNormalExit();
+                if (assigned is null)
+                {
+                    continue;
+                }
+
+                foreach (var assignedSymbol in assigned)
+                {
+                    if (assignedSymbol is IFieldSymbol backingField &&
+                        !backingField.IsImplicitlyDeclared &&
+                        SymbolEqualityComparer.Default.Equals(backingField.ContainingType, owningType))
+                    {
+                        var bag = fieldToWrappingProperties.GetOrAdd(backingField, _ => new ConcurrentBag<IPropertySymbol>());
+                        bag.Add(setterProperty);
+                    }
+                }
+            }
+
             return;
         }
 
-        var location = memberSymbol.Locations.FirstOrDefault() ?? Location.None;
-        ctx.ReportDiagnostic(
-            Diagnostic.Create(
-                _rule,
-                location,
-                memberSymbol.Name,
-                memberTypeSymbol.ToDisplayString()));
+        if (methodSymbol.MethodKind == MethodKind.PropertyGet &&
+            methodSymbol.AssociatedSymbol is IPropertySymbol getterProperty &&
+            mayBeUninitializedAttribute is not null &&
+            IsAnnotatedWithMayBeUninitialized(getterProperty, mayBeUninitializedAttribute))
+        {
+            foreach (var operationBlock in ctx.OperationBlocks)
+            {
+                foreach (var descendant in operationBlock.DescendantsAndSelf())
+                {
+                    if (descendant is IFieldReferenceOperation fieldRef &&
+                        !fieldRef.Field.IsImplicitlyDeclared &&
+                        IsTargetInstanceValid(fieldRef.Instance, getterProperty.IsStatic) &&
+                        SymbolEqualityComparer.Default.Equals(fieldRef.Field.ContainingType, owningType))
+                    {
+                        mayBeUninitializedBackingFields.TryAdd(fieldRef.Field, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    private static IMethodSymbol? ExtractChainedConstructor(IOperation? operation)
+    {
+        if (operation is null)
+        {
+            return null;
+        }
+
+        if (operation is IExpressionStatementOperation exprStmt)
+        {
+            operation = exprStmt.Operation;
+        }
+
+        if (operation is IInvocationOperation { TargetMethod: { MethodKind: MethodKind.Constructor } target })
+        {
+            return target;
+        }
+
+        return null;
+    }
+
+    private static void ReportUninitializedMembers(
+        SymbolAnalysisContext ctx,
+        INamedTypeSymbol owningType,
+        ConcurrentBag<CandidateMember> candidateMembers,
+        ConcurrentDictionary<IMethodSymbol, ConstructorSummary> constructorSummaries,
+        ConcurrentDictionary<IFieldSymbol, ConcurrentBag<IPropertySymbol>> fieldToWrappingProperties,
+        ConcurrentDictionary<IFieldSymbol, byte> mayBeUninitializedBackingFields,
+        INamedTypeSymbol? mayBeUninitializedAttribute,
+        INamedTypeSymbol? setsUninitializedMembersAttribute)
+    {
+        foreach (var candidate in candidateMembers)
+        {
+            List<IPropertySymbol>? wrappingProperties = null;
+
+            if (candidate.MemberSymbol is IFieldSymbol field)
+            {
+                if (mayBeUninitializedBackingFields.ContainsKey(field))
+                {
+                    continue;
+                }
+
+                if (fieldToWrappingProperties.TryGetValue(field, out var propBag))
+                {
+                    wrappingProperties = propBag.ToList();
+
+                    if (wrappingProperties.Any(p =>
+                            p.IsRequired || IsAnnotatedWithMayBeUninitialized(p, mayBeUninitializedAttribute)))
+                    {
+                        continue;
+                    }
+                }
+            }
+
+            if (IsMemberSafelyInitialized(
+                    owningType,
+                    candidate.MemberSymbol,
+                    wrappingProperties,
+                    constructorSummaries,
+                    setsUninitializedMembersAttribute))
+            {
+                continue;
+            }
+
+            ctx.ReportDiagnostic(
+                Diagnostic.Create(
+                    _rule,
+                    candidate.Location,
+                    candidate.MemberSymbol.Name,
+                    candidate.MemberTypeName));
+        }
     }
 
     private static bool IsMemberSafelyInitialized(
-        SemanticModel semanticModel,
+        INamedTypeSymbol containingType,
         ISymbol member,
-        ImmutableArray<IMethodSymbol> staticConstructors,
-        ImmutableArray<IMethodSymbol> constructors)
+        List<IPropertySymbol>? wrappingProperties,
+        ConcurrentDictionary<IMethodSymbol, ConstructorSummary> constructorSummaries,
+        INamedTypeSymbol? setsUninitializedMembersAttribute)
     {
         if (member.IsStatic)
         {
+            var staticConstructors = containingType.StaticConstructors;
             if (staticConstructors.IsDefaultOrEmpty)
             {
                 return false;
             }
 
-            var constructorCache = new Dictionary<IMethodSymbol, bool>(SymbolEqualityComparer.Default);
-            return staticConstructors
-                .All(ctor => ConstructorAssignsMember(ctor, member, semanticModel, constructorCache));
+            var staticVisited = new Dictionary<IMethodSymbol, bool>(SymbolEqualityComparer.Default);
+            foreach (var ctor in staticConstructors)
+            {
+                if (!ConstructorAssignsMember(
+                        ctor,
+                        member,
+                        wrappingProperties,
+                        constructorSummaries,
+                        setsUninitializedMembersAttribute,
+                        staticVisited))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
+        var constructors = containingType.InstanceConstructors;
         if (constructors.IsDefaultOrEmpty)
         {
             return false;
         }
 
-        var visitedConstructors = new Dictionary<IMethodSymbol, bool>(SymbolEqualityComparer.Default);
-        return constructors
-            .All(ctor => ConstructorAssignsMember(ctor, member, semanticModel, visitedConstructors));
-    }
+        var visited = new Dictionary<IMethodSymbol, bool>(SymbolEqualityComparer.Default);
+        bool hasAnyRelevantConstructor = false;
 
-
-    /// <summary>
-    /// Tries to determine if the given member could be problematic.
-    /// </summary>
-    /// <param name="namedDeclaredType">The type of the member.</param>
-    /// <param name="vogenTargetCache"></param>
-    /// <returns>True if the type and member need handling, otherwise false.</returns>
-    private static bool CheckIfTypeNeedsHandling(
-        INamedTypeSymbol namedDeclaredType,
-        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache)
-    {
-        var isVoTarget = vogenTargetCache.GetOrAdd(namedDeclaredType, VoFilter.IsTarget);
-
-        // Skip non-Vogen types
-        if (!isVoTarget)
+        foreach (var ctor in constructors)
         {
-            return false;
-        }
+            // Synthesized record copy constructors (`protected R(R original)`) copy all fields and
+            // auto-properties from the original instance, so they do not leave members uninitialized.
+            if (IsSynthesizedRecordCopyConstructor(ctor, containingType))
+            {
+                continue;
+            }
 
-        // Skip properties that are annotated as nullable
-        if (namedDeclaredType.NullableAnnotation == NullableAnnotation.Annotated
-            || namedDeclaredType.SpecialType == SpecialType.System_Nullable_T)
-        {
-            return false;
-        }
+            hasAnyRelevantConstructor = true;
 
-        return true;
-    }
-
-    private static bool CheckIfFieldNeedsHandling(IFieldSymbol field, FieldDeclarationSyntax fieldDeclarationSyntax)
-    {
-        if (field.IsRequired)
-        {
-            return false;
-        }
-
-        // Check for inline initializer (private MyVo _field = new MyVo();)
-        foreach (var variableDeclaratorSyntax in fieldDeclarationSyntax.Declaration.Variables)
-        {
-            if (variableDeclaratorSyntax.Initializer is not null)
+            if (!ConstructorAssignsMember(
+                    ctor,
+                    member,
+                    wrappingProperties,
+                    constructorSummaries,
+                    setsUninitializedMembersAttribute,
+                    visited))
             {
                 return false;
             }
         }
 
-        // const cannot fall back to the default value, skip them.
-        // implicitly declared fields cannot be handled either, skip them.
-        if (field.IsConst || field.IsImplicitlyDeclared)
+        return hasAnyRelevantConstructor;
+    }
+
+    private static bool IsSynthesizedRecordCopyConstructor(IMethodSymbol ctor, INamedTypeSymbol containingType) =>
+        ctor.IsImplicitlyDeclared &&
+        containingType.IsRecord &&
+        ctor.Parameters.Length == 1 &&
+        SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, containingType);
+
+    private static bool ConstructorAssignsMember(
+        IMethodSymbol constructor,
+        ISymbol member,
+        List<IPropertySymbol>? wrappingProperties,
+        ConcurrentDictionary<IMethodSymbol, ConstructorSummary> constructorSummaries,
+        INamedTypeSymbol? setsUninitializedMembersAttribute,
+        Dictionary<IMethodSymbol, bool> visited)
+    {
+        if (visited.TryGetValue(constructor, out var cachedResult))
+        {
+            return cachedResult;
+        }
+
+        // Guard against cycles in invalid user code (e.g. `C() : this(1)` / `C(int) : this()`).
+        visited[constructor] = false;
+
+        var result = ConstructorAssignsMemberCore(
+            constructor,
+            member,
+            wrappingProperties,
+            constructorSummaries,
+            setsUninitializedMembersAttribute,
+            visited);
+
+        visited[constructor] = result;
+        return result;
+    }
+
+    private static bool ConstructorAssignsMemberCore(
+        IMethodSymbol constructor,
+        ISymbol member,
+        List<IPropertySymbol>? wrappingProperties,
+        ConcurrentDictionary<IMethodSymbol, ConstructorSummary> constructorSummaries,
+        INamedTypeSymbol? setsUninitializedMembersAttribute,
+        Dictionary<IMethodSymbol, bool> visited)
+    {
+        // Escape hatch for constructors that initialize members via helper methods or dynamic logic.
+        if (HasAttribute(constructor, setsUninitializedMembersAttribute))
+        {
+            return true;
+        }
+
+        if (constructorSummaries.TryGetValue(constructor, out var summary))
+        {
+            if (summary.AlwaysThrows)
+            {
+                return true;
+            }
+
+            foreach (var assignedSymbol in summary.AssignedMembers)
+            {
+                if (MatchesMember(assignedSymbol, member, wrappingProperties))
+                {
+                    return true;
+                }
+            }
+
+            if (summary.ChainedConstructor is not null &&
+                ConstructorAssignsMember(
+                    summary.ChainedConstructor,
+                    member,
+                    wrappingProperties,
+                    constructorSummaries,
+                    setsUninitializedMembersAttribute,
+                    visited))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        // Fallback for `: base(...)` constructors (outside the current type's SymbolStartAction)
+        // when analyzing an overriding property initialized by a base constructor.
+        if (member is IPropertySymbol { OverriddenProperty: not null } overridingProperty &&
+            !constructor.DeclaringSyntaxReferences.IsDefaultOrEmpty)
+        {
+            return BaseConstructorSyntaxAssignsProperty(constructor, overridingProperty);
+        }
+
+        return false;
+    }
+
+    private static bool BaseConstructorSyntaxAssignsProperty(
+        IMethodSymbol baseConstructor,
+        IPropertySymbol overridingProperty)
+    {
+        var propertyName = overridingProperty.Name;
+
+        foreach (var syntaxRef in baseConstructor.DeclaringSyntaxReferences)
+        {
+            if (syntaxRef.GetSyntax() is not ConstructorDeclarationSyntax ctorSyntax)
+            {
+                continue;
+            }
+
+            SyntaxNode? body = (SyntaxNode?) ctorSyntax.Body ?? ctorSyntax.ExpressionBody;
+            if (body is null)
+            {
+                continue;
+            }
+
+            foreach (var assignment in body.DescendantNodes(n => n is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+                         .OfType<AssignmentExpressionSyntax>())
+            {
+                if (assignment.Left is IdentifierNameSyntax id && id.Identifier.ValueText == propertyName)
+                {
+                    return true;
+                }
+
+                if (assignment.Left is MemberAccessExpressionSyntax
+                    {
+                        Expression: ThisExpressionSyntax,
+                        Name: IdentifierNameSyntax memberId
+                    } && memberId.Identifier.ValueText == propertyName)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasOnlySemicolonAccessors(PropertyDeclarationSyntax propertyDeclarationSyntax)
+    {
+        if (propertyDeclarationSyntax.AccessorList is null)
         {
             return false;
+        }
+
+        foreach (var accessor in propertyDeclarationSyntax.AccessorList.Accessors)
+        {
+            if (accessor.Body is not null || accessor.ExpressionBody is not null)
+            {
+                return false;
+            }
         }
 
         return true;
     }
 
-    private static bool CheckIfPropertyNeedsHandling(
-        IPropertySymbol prop,
-        PropertyDeclarationSyntax propertyDeclarationSyntax)
+    private static bool HasCompilerGeneratedBackingField(IPropertySymbol property, INamedTypeSymbol containingType)
     {
-        if (prop.IsRequired)
+        foreach (var member in containingType.GetMembers())
+        {
+            if (member is IFieldSymbol { IsImplicitlyDeclared: true } field &&
+                SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, property))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryGetNonNullableValueObjectType(
+        ITypeSymbol memberType,
+        NullableAnnotation nullableAnnotation,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache,
+        out INamedTypeSymbol namedMemberType)
+    {
+        namedMemberType = null!;
+
+        if (nullableAnnotation == NullableAnnotation.Annotated)
         {
             return false;
         }
 
-        // Ignore indexer and abstract properties.
-        if (prop.IsIndexer || prop.IsAbstract)
+        if (memberType is not INamedTypeSymbol namedType)
         {
             return false;
         }
 
-        // Read-only get-only computed properties (no setter, no auto-property backing) cannot
-        // accidentally surface a default value; skip them.
-        if (propertyDeclarationSyntax.ExpressionBody is not null)
+        // Skip Nullable<T> (e.g. MyVo? or System.Nullable<MyVo> for struct value objects).
+        if (namedType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
         {
             return false;
         }
 
-        if (propertyDeclarationSyntax.Initializer is not null)
+        if (!IsVogenValueObject(namedType, vogenTargetCache))
         {
             return false;
         }
 
-
+        namedMemberType = namedType;
         return true;
     }
 
+    private static bool IsVogenValueObject(
+        INamedTypeSymbol typeSymbol,
+        ConcurrentDictionary<INamedTypeSymbol, bool> vogenTargetCache) =>
+        vogenTargetCache.GetOrAdd(typeSymbol, VoFilter.IsTarget);
 
-    private static bool IsAnnotatedWithMayBeUninitialized(ISymbol memberSymbol)
+    private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol? attributeType)
     {
-        if (memberSymbol.GetAttributes().Any(a => a.AttributeClass?.Name == nameof(MayBeUninitializedAttribute)))
+        if (attributeType is null)
+        {
+            return false;
+        }
+
+        foreach (var attribute in symbol.GetAttributes())
+        {
+            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsAnnotatedWithMayBeUninitialized(
+        ISymbol memberSymbol,
+        INamedTypeSymbol? mayBeUninitializedAttribute)
+    {
+        if (mayBeUninitializedAttribute is null)
+        {
+            return false;
+        }
+
+        if (HasAttribute(memberSymbol, mayBeUninitializedAttribute))
         {
             return true;
         }
@@ -260,153 +848,454 @@ public class DoNotUseUninitializedMembersAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        if (propertySymbol.OverriddenProperty is not null && IsAnnotatedWithMayBeUninitialized(propertySymbol.OverriddenProperty))
+        if (propertySymbol.OverriddenProperty is not null &&
+            IsAnnotatedWithMayBeUninitialized(propertySymbol.OverriddenProperty, mayBeUninitializedAttribute))
         {
             return true;
         }
 
-
-        foreach (var interfaceMember in propertySymbol
-                     .ContainingType
-                     .AllInterfaces
-                     .SelectMany(x => x.GetMembers().OfType<IPropertySymbol>()))
+        var containingType = propertySymbol.ContainingType;
+        if (containingType is null)
         {
-                var implementation = propertySymbol.ContainingType.FindImplementationForInterfaceMember(interfaceMember);
-                if (!SymbolEqualityComparer.Default.Equals(implementation, propertySymbol))
+            return false;
+        }
+
+        foreach (var iface in containingType.AllInterfaces)
+        {
+            foreach (var interfaceMember in iface.GetMembers())
+            {
+                if (interfaceMember is not IPropertySymbol interfaceProperty)
                 {
                     continue;
                 }
 
-                if (interfaceMember.GetAttributes().Any(a => a.AttributeClass?.Name == nameof(MayBeUninitializedAttribute)))
+                if (!HasAttribute(interfaceProperty, mayBeUninitializedAttribute))
+                {
+                    continue;
+                }
+
+                var implementation = containingType.FindImplementationForInterfaceMember(interfaceProperty);
+                if (SymbolEqualityComparer.Default.Equals(implementation, propertySymbol))
                 {
                     return true;
                 }
-
+            }
         }
 
         return false;
     }
 
-
-    private static bool ConstructorAssignsMember(
-        IMethodSymbol constructor,
-        ISymbol member,
-        SemanticModel semanticModel,
-        Dictionary<IMethodSymbol, bool> visited)
+    private readonly struct FlowState
     {
-        if (visited.TryGetValue(constructor, out var cachedResult))
+        private static readonly ImmutableHashSet<ISymbol> _emptySet =
+            ImmutableHashSet<ISymbol>.Empty.WithComparer(SymbolEqualityComparer.Default);
+
+        public static readonly FlowState Empty = new(_emptySet, null);
+        public static readonly FlowState Throw = new(null, null);
+        public static readonly FlowState Return = new(null, _emptySet);
+
+        /// <summary>
+        /// Members definitely assigned on all paths that fall through the end of the operation,
+        /// or <c>null</c> if the end of the operation is unreachable (always throws or returns).
+        /// </summary>
+        public ImmutableHashSet<ISymbol>? FallThrough { get; }
+
+        /// <summary>
+        /// Members definitely assigned at every <c>return</c> statement encountered within the operation,
+        /// or <c>null</c> if no <c>return</c> statement is reachable within the operation.
+        /// </summary>
+        public ImmutableHashSet<ISymbol>? EarlyReturn { get; }
+
+        public FlowState(ImmutableHashSet<ISymbol>? fallThrough, ImmutableHashSet<ISymbol>? earlyReturn)
         {
-            return cachedResult;
+            FallThrough = fallThrough;
+            EarlyReturn = earlyReturn;
         }
 
-        var result = ConstructorAssignsMemberCore(constructor, member, semanticModel, visited);
-        visited[constructor] = result;
+        public static FlowState Assigned(IEnumerable<ISymbol> symbols) =>
+            new(_emptySet.Union(symbols), null);
+
+        public static FlowState Sequence(FlowState first, FlowState second)
+        {
+            if (first.FallThrough is null)
+            {
+                return first;
+            }
+
+            var secondEarly = second.EarlyReturn is null
+                ? null
+                : first.FallThrough.Union(second.EarlyReturn);
+
+            var combinedEarly = IntersectNullable(first.EarlyReturn, secondEarly);
+
+            var combinedFall = second.FallThrough is null
+                ? null
+                : first.FallThrough.Union(second.FallThrough);
+
+            return new FlowState(combinedFall, combinedEarly);
+        }
+
+        public static FlowState Branch(FlowState first, FlowState second) =>
+            new(
+                IntersectNullable(first.FallThrough, second.FallThrough),
+                IntersectNullable(first.EarlyReturn, second.EarlyReturn));
+
+        public static FlowState WithFinally(FlowState tryAndCatches, FlowState finallyFlow)
+        {
+            if (finallyFlow.FallThrough is null)
+            {
+                // `finally` always throws (C# forbids `return` inside `finally`).
+                return Throw;
+            }
+
+            var fall = tryAndCatches.FallThrough is null
+                ? null
+                : tryAndCatches.FallThrough.Union(finallyFlow.FallThrough);
+
+            var early = tryAndCatches.EarlyReturn is null
+                ? null
+                : tryAndCatches.EarlyReturn.Union(finallyFlow.FallThrough);
+
+            return new FlowState(fall, early);
+        }
+
+        /// <summary>
+        /// Returns the set of members definitely assigned on all normal exits (falling off the end
+        /// or executing <c>return</c>), or <c>null</c> if the operation always throws.
+        /// </summary>
+        public ImmutableHashSet<ISymbol>? GetDefinitelyAssignedOnNormalExit() =>
+            IntersectNullable(FallThrough, EarlyReturn);
+
+        private static ImmutableHashSet<ISymbol>? IntersectNullable(
+            ImmutableHashSet<ISymbol>? left,
+            ImmutableHashSet<ISymbol>? right)
+        {
+            if (left is null)
+            {
+                return right;
+            }
+
+            if (right is null)
+            {
+                return left;
+            }
+
+            return left.Intersect(right);
+        }
+    }
+
+    private static FlowState AnalyzeOperation(IOperation? operation, bool isStaticContext)
+    {
+        if (operation is null)
+        {
+            return FlowState.Empty;
+        }
+
+        switch (operation)
+        {
+            // Never treat assignments inside lambdas or local functions as executing during construction.
+            case IAnonymousFunctionOperation:
+            case ILocalFunctionOperation:
+                return FlowState.Empty;
+
+            case IBlockOperation block:
+                return AnalyzeSequence(block.Operations, isStaticContext);
+
+            case IExpressionStatementOperation exprStmt:
+                return AnalyzeOperation(exprStmt.Operation, isStaticContext);
+
+            case IThrowOperation:
+                return FlowState.Throw;
+
+            case IReturnOperation returnOp:
+                return returnOp.ReturnedValue is not null
+                    ? FlowState.Sequence(AnalyzeOperation(returnOp.ReturnedValue, isStaticContext), FlowState.Return)
+                    : FlowState.Return;
+
+            case IAssignmentOperation assignment:
+            {
+                var valueFlow = AnalyzeOperation(assignment.Value, isStaticContext);
+                if (valueFlow.FallThrough is null)
+                {
+                    return valueFlow;
+                }
+
+                var targets = CollectAssignedTargetSymbols(assignment.Target, isStaticContext);
+                if (targets is null || targets.Count == 0)
+                {
+                    return valueFlow;
+                }
+
+                return FlowState.Sequence(valueFlow, FlowState.Assigned(targets));
+            }
+
+            case IConditionalOperation conditional:
+            {
+                var condFlow = AnalyzeOperation(conditional.Condition, isStaticContext);
+                var whenTrue = AnalyzeOperation(conditional.WhenTrue, isStaticContext);
+                var whenFalse = AnalyzeOperation(conditional.WhenFalse, isStaticContext);
+                return FlowState.Sequence(condFlow, FlowState.Branch(whenTrue, whenFalse));
+            }
+
+            case ISwitchOperation switchOp:
+                return AnalyzeSwitchOperation(switchOp, isStaticContext);
+
+            case ITryOperation tryOp:
+                return AnalyzeTryOperation(tryOp, isStaticContext);
+
+            case IUsingOperation usingOp:
+                return FlowState.Sequence(
+                    AnalyzeOperation(usingOp.Resources, isStaticContext),
+                    AnalyzeOperation(usingOp.Body, isStaticContext));
+
+            case IUsingDeclarationOperation usingDecl:
+                return AnalyzeOperation(usingDecl.DeclarationGroup, isStaticContext);
+
+            case ILockOperation lockOp:
+                return FlowState.Sequence(
+                    AnalyzeOperation(lockOp.LockedValue, isStaticContext),
+                    AnalyzeOperation(lockOp.Body, isStaticContext));
+
+            case IVariableDeclarationGroupOperation declGroup:
+                return AnalyzeSequence(declGroup.Declarations, isStaticContext);
+
+            case IVariableDeclarationOperation decl:
+            {
+                var state = AnalyzeOperation(decl.Initializer, isStaticContext);
+                return FlowState.Sequence(state, AnalyzeSequence(decl.Declarators, isStaticContext));
+            }
+
+            case IVariableDeclaratorOperation declarator:
+                return AnalyzeOperation(declarator.Initializer, isStaticContext);
+
+            case IVariableInitializerOperation initializer:
+                return AnalyzeOperation(initializer.Value, isStaticContext);
+
+            case IInvocationOperation invocation:
+                return FlowState.Sequence(
+                    AnalyzeOperation(invocation.Instance, isStaticContext),
+                    AnalyzeArguments(invocation.Arguments, isStaticContext));
+
+            case IObjectCreationOperation creation:
+                return FlowState.Sequence(
+                    AnalyzeArguments(creation.Arguments, isStaticContext),
+                    AnalyzeOperation(creation.Initializer, isStaticContext));
+
+            case IBinaryOperation binary:
+            {
+                var left = AnalyzeOperation(binary.LeftOperand, isStaticContext);
+                if (binary.OperatorKind is BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr)
+                {
+                    return left;
+                }
+
+                return FlowState.Sequence(left, AnalyzeOperation(binary.RightOperand, isStaticContext));
+            }
+
+            case ICoalesceOperation coalesce:
+                return AnalyzeOperation(coalesce.Value, isStaticContext);
+
+            case IConversionOperation conversion:
+                return AnalyzeOperation(conversion.Operand, isStaticContext);
+
+            case IParenthesizedOperation parenthesized:
+                return AnalyzeOperation(parenthesized.Operand, isStaticContext);
+
+            case ILabeledOperation labeled:
+                return AnalyzeOperation(labeled.Operation, isStaticContext);
+
+            default:
+                return FlowState.Empty;
+        }
+    }
+
+    private static FlowState AnalyzeSequence<TOperation>(
+        ImmutableArray<TOperation> operations,
+        bool isStaticContext)
+        where TOperation : IOperation
+    {
+        var current = FlowState.Empty;
+        foreach (var op in operations)
+        {
+            if (current.FallThrough is null)
+            {
+                break;
+            }
+
+            current = FlowState.Sequence(current, AnalyzeOperation(op, isStaticContext));
+        }
+
+        return current;
+    }
+
+    private static FlowState AnalyzeArguments(
+        ImmutableArray<IArgumentOperation> arguments,
+        bool isStaticContext)
+    {
+        var current = FlowState.Empty;
+        foreach (var argument in arguments)
+        {
+            if (current.FallThrough is null)
+            {
+                break;
+            }
+
+            if (argument.Parameter?.RefKind == RefKind.Out)
+            {
+                var targets = CollectAssignedTargetSymbols(argument.Value, isStaticContext);
+                if (targets is not null && targets.Count > 0)
+                {
+                    current = FlowState.Sequence(current, FlowState.Assigned(targets));
+                    continue;
+                }
+            }
+
+            current = FlowState.Sequence(current, AnalyzeOperation(argument.Value, isStaticContext));
+        }
+
+        return current;
+    }
+
+    private static FlowState AnalyzeSwitchOperation(ISwitchOperation switchOp, bool isStaticContext)
+    {
+        var valueFlow = AnalyzeOperation(switchOp.Value, isStaticContext);
+        if (switchOp.Cases.IsDefaultOrEmpty)
+        {
+            return valueFlow;
+        }
+
+        bool hasDefaultCase = false;
+        FlowState? combined = null;
+
+        foreach (var switchCase in switchOp.Cases)
+        {
+            if (switchCase.Clauses.Any(c =>
+                    c is IDefaultCaseClauseOperation ||
+                    c is IPatternCaseClauseOperation { Pattern: IDiscardPatternOperation, Guard: null }))
+            {
+                hasDefaultCase = true;
+            }
+
+            var caseFlow = AnalyzeSequence(switchCase.Body, isStaticContext);
+            combined = combined.HasValue
+                ? FlowState.Branch(combined.Value, caseFlow)
+                : caseFlow;
+        }
+
+        if (!hasDefaultCase)
+        {
+            combined = FlowState.Branch(combined ?? FlowState.Empty, FlowState.Empty);
+        }
+
+        return FlowState.Sequence(valueFlow, combined ?? FlowState.Empty);
+    }
+
+    private static FlowState AnalyzeTryOperation(ITryOperation tryOp, bool isStaticContext)
+    {
+        var state = AnalyzeOperation(tryOp.Body, isStaticContext);
+        foreach (var catchClause in tryOp.Catches)
+        {
+            var catchFlow = AnalyzeOperation(catchClause.Handler, isStaticContext);
+            state = FlowState.Branch(state, catchFlow);
+        }
+
+        if (tryOp.Finally is not null)
+        {
+            var finallyFlow = AnalyzeOperation(tryOp.Finally, isStaticContext);
+            state = FlowState.WithFinally(state, finallyFlow);
+        }
+
+        return state;
+    }
+
+    private static List<ISymbol>? CollectAssignedTargetSymbols(IOperation target, bool isStaticContext)
+    {
+        List<ISymbol>? result = null;
+        CollectCore(target, isStaticContext, ref result);
         return result;
+
+        static void CollectCore(IOperation node, bool isStatic, ref List<ISymbol>? symbols)
+        {
+            switch (node)
+            {
+                case ITupleOperation tuple:
+                    foreach (var element in tuple.Elements)
+                    {
+                        CollectCore(element, isStatic, ref symbols);
+                    }
+
+                    break;
+
+                case IPropertyReferenceOperation propRef:
+                    if (IsTargetInstanceValid(propRef.Instance, isStatic))
+                    {
+                        symbols ??= new List<ISymbol>(1);
+                        symbols.Add(propRef.Property);
+                    }
+
+                    break;
+
+                case IFieldReferenceOperation fieldRef:
+                    if (IsTargetInstanceValid(fieldRef.Instance, isStatic))
+                    {
+                        symbols ??= new List<ISymbol>(1);
+                        symbols.Add(fieldRef.Field);
+                    }
+
+                    break;
+            }
+        }
     }
 
-    /// <summary>
-    /// Checks if the method <paramref name="constructor"/> assigns the member <paramref name="member"/>.
-    /// </summary>
-    /// <param name="constructor">The method symbol of the constructor to check.</param>
-    /// <param name="member">The member symbol to check for assignment.</param>
-    /// <param name="semanticModel">The compilation context for symbol resolution.</param>
-    /// <param name="visited">A cache to avoid redundant checks on the same constructor.</param>
-    /// <returns>True if the constructor assigns the member, otherwise false.</returns>
-    private static bool ConstructorAssignsMemberCore(
-        IMethodSymbol constructor,
-        ISymbol member,
-        SemanticModel semanticModel,
-        Dictionary<IMethodSymbol, bool> visited)
+    private static bool IsTargetInstanceValid(IOperation? instance, bool isStaticContext)
     {
-        // This is an escape hatch for constructors that set required members using helper methods or in unusual ways.
-        if (constructor
-            .GetAttributes()
-            .Any(x => x.AttributeClass?.MetadataName == nameof(SetsUninitializedMembersAttribute)))
+        if (isStaticContext)
         {
-            return true;
+            return instance is null;
         }
 
-        // Implicit constructors have no syntax and assign nothing of interest.
-        if (constructor.DeclaringSyntaxReferences.IsDefaultOrEmpty)
+        return instance is IInstanceReferenceOperation
         {
-            return false;
-        }
-
-        return constructor
-            .DeclaringSyntaxReferences
-            .Select(syntaxRef => syntaxRef.GetSyntax())
-            .OfType<ConstructorDeclarationSyntax>()
-            .Any(constructorSyntax =>
-                CheckIfConstructorSyntaxAssignsToTheMember(member, semanticModel, visited, constructorSyntax));
-    }
-
-    private static bool CheckIfConstructorSyntaxAssignsToTheMember(
-        ISymbol member,
-        SemanticModel semanticModel,
-        Dictionary<IMethodSymbol, bool> visited,
-        ConstructorDeclarationSyntax constructorSyntax)
-    {
-        var operation = semanticModel.GetOperation(constructorSyntax);
-        var assignments = operation
-            .Descendants()
-            .OfType<IAssignmentOperation>();
-
-        if (assignments.Any(assignmentOperation =>
-                OperationAssignsToMember(member, assignmentOperation, semanticModel)))
-        {
-            return true;
-        }
-
-        var nextConstructor = constructorSyntax.Initializer is { } initializer
-                              && (initializer.ThisOrBaseKeyword.IsKind(SyntaxKind.ThisKeyword)
-                                  || initializer.ThisOrBaseKeyword.IsKind(SyntaxKind.BaseKeyword))
-            ? initializer
-            : null;
-
-        if (nextConstructor is not null && semanticModel.GetSymbolInfo(nextConstructor).Symbol is IMethodSymbol target
-                                        && ConstructorAssignsMember(target, member, semanticModel, visited))
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool OperationAssignsToMember(
-        ISymbol member,
-        IAssignmentOperation assignmentOperation,
-        SemanticModel semanticModel)
-    {
-        ISymbol? targetSymbol = assignmentOperation.Target switch
-        {
-            IPropertyReferenceOperation propRef => propRef.Property,
-            IFieldReferenceOperation fieldRef => fieldRef.Field,
-            _ => null
+            ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
         };
+    }
 
-        if (targetSymbol is null)
-        {
-            return false;
-        }
-
+    private static bool MatchesMember(
+        ISymbol targetSymbol,
+        ISymbol member,
+        List<IPropertySymbol>? wrappingProperties)
+    {
         if (SymbolEqualityComparer.Default.Equals(targetSymbol, member))
         {
             return true;
         }
 
-        if (targetSymbol is not IFieldSymbol fieldSymbol || member is not IPropertySymbol memberProperty)
+        // Handle assignments to a property that wraps a manual backing field.
+        if (wrappingProperties is not null && targetSymbol is IPropertySymbol targetProperty)
         {
-            return false;
+            foreach (var wrappingProperty in wrappingProperties)
+            {
+                if (SymbolEqualityComparer.Default.Equals(targetProperty, wrappingProperty) ||
+                    OverridesProperty(wrappingProperty, targetProperty))
+                {
+                    return true;
+                }
+            }
         }
 
-        // Check for assignments to the backing field of auto properties.
-        if (fieldSymbol.AssociatedSymbol is IPropertySymbol propertySymbol
-            && SymbolEqualityComparer.Default.Equals(propertySymbol, member))
+        // Handle assignments to a base virtual property from `: base(...)` when analyzing an overriding property.
+        if (member is IPropertySymbol memberProperty && targetSymbol is IPropertySymbol assignedProperty)
         {
-            return true;
+            if (OverridesProperty(memberProperty, assignedProperty))
+            {
+                return true;
+            }
         }
 
-        if (IsManualBackingFieldFor(semanticModel, fieldSymbol, memberProperty))
+        // Handle direct assignments to the compiler-generated backing field of an auto-property or `field`-backed property.
+        if (targetSymbol is IFieldSymbol fieldSymbol &&
+            fieldSymbol.AssociatedSymbol is IPropertySymbol associatedProperty &&
+            SymbolEqualityComparer.Default.Equals(associatedProperty, member))
         {
             return true;
         }
@@ -414,22 +1303,19 @@ public class DoNotUseUninitializedMembersAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    /// <summary>
-    /// Checks whether a given field is the backing field for property with a manual backing field.
-    /// </summary>
-    /// <param name="semanticModel"></param>
-    /// <param name="field"></param>
-    /// <param name="property"></param>
-    /// <returns></returns>
-    private static bool IsManualBackingFieldFor(
-        SemanticModel semanticModel,
-        IFieldSymbol field,
-        IPropertySymbol property) =>
-        property
-            .DeclaringSyntaxReferences
-            .Select(x => x.GetSyntax())
-            .SelectMany(x => x.DescendantNodes())
-            .OfType<IdentifierNameSyntax>()
-            .Any(x => semanticModel.GetSymbolInfo(x).Symbol is IFieldSymbol backingField &&
-                      SymbolEqualityComparer.Default.Equals(backingField, field));
+    private static bool OverridesProperty(IPropertySymbol derivedProperty, IPropertySymbol baseProperty)
+    {
+        var current = derivedProperty.OverriddenProperty;
+        while (current is not null)
+        {
+            if (SymbolEqualityComparer.Default.Equals(current, baseProperty))
+            {
+                return true;
+            }
+
+            current = current.OverriddenProperty;
+        }
+
+        return false;
+    }
 }

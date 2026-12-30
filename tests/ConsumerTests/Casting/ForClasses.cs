@@ -1,4 +1,6 @@
-﻿using FluentAssertions.Execution;
+﻿#pragma warning disable CS8604 // Possible null reference argument.
+
+using FluentAssertions.Execution;
 
 namespace ConsumerTests.CastOperators.Classes;
 
@@ -21,6 +23,18 @@ public class ForClasses
 
         var voRecastFromCastedString = (Vo) stringCastFromVo;
         voRecastFromCastedString.Value.Should().Be(stringCastFromVo);
+    }
+
+    [Fact]
+    public void Null_reference_propagates_to_null_by_default()
+    {
+        using var _ = new AssertionScope();
+
+        Vo? nullVo = null;
+
+        string? prim = (string?)nullVo;
+
+        prim.Should().BeNull();
     }
 
     [Fact]

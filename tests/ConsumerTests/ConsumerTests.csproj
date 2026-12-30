@@ -35,7 +35,7 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="2.5.198" />
+    <PackageReference Include="MessagePack" Version="2.5.303" />
     <PackageReference Include="linq2db" Version="5.4.1.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
@@ -73,7 +73,7 @@
 	</ItemGroup>
 
 	<ItemGroup Condition=" '$(UseLocallyBuiltPackage)' == ''">
-		<PackageReference Include="Vogen" Version="8.0.6-beta.2" />
+		<PackageReference Include="Vogen" Version="8.0.6" />
 	</ItemGroup>
 
 

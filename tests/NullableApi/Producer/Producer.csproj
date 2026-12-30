@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>$(ProducerNullable)</Nullable>
+    <DefineConstants Condition="'$(OmitFactory)' == 'true'">$(DefineConstants);OMIT_FACTORY</DefineConstants>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0041</WarningsAsErrors>
+    <NoWarn>$(NoWarn);RS0016</NoWarn>
+    <GeneratorDir Condition="'$(GeneratorDir)' == ''">../../../src/Vogen/bin/roslyn4.12/Release/netstandard2.0</GeneratorDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Analyzer Include="$(GeneratorDir)/Vogen.dll;$(GeneratorDir)/Vogen.SharedTypes.dll" />
+    <Reference Include="Vogen.SharedTypes" HintPath="$(GeneratorDir)/Vogen.SharedTypes.dll" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" Condition="'$(ProducerNullable)' == 'enable'" />
+  </ItemGroup>
+</Project>

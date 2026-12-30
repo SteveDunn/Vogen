@@ -1,4 +1,4 @@
-﻿#nullable disable
+#nullable disable
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -100,6 +100,31 @@ public class DateTimeVoTests
         var deserializedVo = SystemTextJsonSerializer.Deserialize<SystemTextJsonDateTimeVo>(serializedString);
 
         Assert.Equal(vo, deserializedVo);
+    }
+
+    [Theory]
+    [InlineData("2026-12-07T20:50:03")]               // Unspecified: no offset in the payload
+    [InlineData("2026-12-07T20:50:03+08:00")]         // an explicit offset
+    [InlineData("2026-12-07T20:50:03.1234567-01:00")] // an explicit offset with fractions
+    public void SystemTextJson_Deserialize_KeepsTheDateTimeItWasGiven(string json)
+    {
+        var deserialized = SystemTextJsonSerializer.Deserialize<SystemTextJsonDateTimeVo>($"\"{json}\"");
+
+        deserialized.Value.Should().Be(DateTime.Parse(json, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+    }
+
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Local)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void SystemTextJson_Serialize_KeepsTheDateTimeKindAndWallClock(DateTimeKind kind)
+    {
+        var value = new DateTime(2026, 12, 7, 20, 50, 03, kind);
+
+        var serialized = SystemTextJsonSerializer.Serialize(SystemTextJsonDateTimeVo.From(value));
+
+        serialized.Should().Be(SystemTextJsonSerializer.Serialize(value));
+        SystemTextJsonSerializer.Deserialize<SystemTextJsonDateTimeVo>(serialized).Value.Should().Be(value);
     }
 
     [Fact]
@@ -264,13 +289,13 @@ public class DateTimeVoTests
 
     public class EfCoreTestEntity
     {
-        public EfCoreDateTimeVo Id { get; set; }
+        public required EfCoreDateTimeVo Id { get; set; }
     }
 
     public class LinqToDbTestEntity
     {
         [Column(DataType = DataType.DateTime)]
         [ValueConverter(ConverterType = typeof(LinqToDbDateTimeVo.LinqToDbValueConverter))]
-        public LinqToDbDateTimeVo Id { get; set; }
+        public required LinqToDbDateTimeVo Id { get; set; }
     }
 }

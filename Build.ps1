@@ -60,6 +60,17 @@ function Exec
     }
 }
 
+function GetPackageVersionFromFileName([string]$packagePath)
+{
+    $packageName = [System.IO.Path]::GetFileNameWithoutExtension($packagePath)
+
+    if ($packageName -match '^Vogen\.(?<version>.+)$') {
+        return $matches['version']
+    }
+
+    throw "Could not determine package version from file name '$packagePath'"
+}
+
 WriteStage("Building release version of Vogen...")
 
 if(Test-Path $artifacts) { Remove-Item $artifacts -Force -Recurse }
@@ -108,6 +119,9 @@ exec { & dotnet restore Vogen.sln --packages $localPackages --no-cache --verbosi
 BuildWith("Debug");
 
 exec { & dotnet pack ./src/Vogen.Pack/Vogen.Pack.csproj -c Debug -o:$localPackages /p:ForceVersion=$version --include-symbols --version-suffix:dev --no-restore --verbosity $verbosity }
+
+$localPackage = Get-ChildItem $localPackages -Filter "Vogen*.nupkg" | Where-Object { $_.Name -notlike "*.symbols.nupkg" } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+if ($null -eq $localPackage) { throw "Could not find generated local Vogen package in '$localPackages'" }
 
 WriteStage("Cleaning and building consumers (tests and samples) - verbosity of $verbosity")
 

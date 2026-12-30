@@ -17,15 +17,15 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v5.2.0
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6.0.0
         with:
           dotnet-version: |
             10.0.x
             9.0.x
             8.0.x
             3.1.x
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}

@@ -50,6 +50,8 @@ public readonly partial struct MyFloatInstance
 [Instance(name: "i2", value: 2.34)]
 [Instance(name: "i3", value: "3.45")]
 [Instance(name: "i4", value: '2')]
+[Instance(name: "SmallFloat", value: -1.2345678e-6f)]
+[Instance(name: "SmallDouble", value: 1.234567890123456e-8)]
 public readonly partial struct MyDecimalInstance
 {
 }
@@ -128,6 +130,13 @@ public class InstanceTests
     }
 
     [Fact]
+    public void Decimal_instances_preserve_float_and_double_conversion_precision()
+    {
+        MyDecimalInstance.SmallFloat.Value.Should().Be(-1.234568e-6m);
+        MyDecimalInstance.SmallDouble.Value.Should().Be(1.23456789012346e-8m);
+    }
+
+    [Fact]
     public void Basics()
     {
         using var _ = new AssertionScope();
@@ -137,8 +146,8 @@ public class InstanceTests
         MyFloatInstance.i3.Value.Should().BeApproximately(3.45f, 0.01f);
         MyFloatInstance.i4.Value.Should().BeApproximately(2f, 0.01f);
 
-        MyDecimalInstance.i1.Value.Should().Be(1.23m);
-        MyDecimalInstance.i2.Value.Should().Be(2.34m);
+        MyDecimalInstance.i1.Value.Should().BeApproximately(1.23m, 0.0001m);
+        MyDecimalInstance.i2.Value.Should().BeApproximately(2.34m, 0.0001m);
         MyDecimalInstance.i3.Value.Should().Be(3.45m);
         MyDecimalInstance.i4.Value.Should().Be(2m);
 
