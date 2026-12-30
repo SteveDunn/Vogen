@@ -152,6 +152,8 @@ public class ValueObjectGenerator : IIncrementalGenerator
         
         GenerateCodeForBsonSerializers.GenerateForApplicableValueObjects(spc, compilation, workItems, globalConfig?.Customizations, rootNamespace);
         GenerateCodeForBsonSerializers.GenerateForMarkerClasses(spc, markerClasses);
+
+        GenerateCodeForNewtonsoftJsonConverters.GenerateForMarkerClasses(spc, compilation, markerClasses);
         
         GenerateCodeForOrleansSerializers.WriteIfNeeded(spc, workItems);
 

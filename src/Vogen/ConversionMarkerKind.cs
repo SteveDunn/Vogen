@@ -7,4 +7,5 @@ public enum ConversionMarkerKind
     MessagePack,
     Bson,
     OpenApi,
+    NewtonsoftJson,
 }

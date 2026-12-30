@@ -14,7 +14,8 @@ internal static class ConversionMarkers
         { "OpenApiMarkerAttribute`1", ConversionMarkerKind.OpenApi },
         { "EfCoreConverterAttribute`1", ConversionMarkerKind.EFCore },
         { "MessagePackAttribute`1", ConversionMarkerKind.MessagePack },
-        { "BsonSerializerAttribute`1", ConversionMarkerKind.Bson }
+        { "BsonSerializerAttribute`1", ConversionMarkerKind.Bson },
+        { "NewtonsoftJsonConverterAttribute`1", ConversionMarkerKind.NewtonsoftJson }
     };
 
     public static MarkerDiscovery? TryDiscoverMarkerClassFromAttribute(GeneratorSyntaxContext context)

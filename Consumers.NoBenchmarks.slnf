@@ -12,7 +12,9 @@
       "samples\\OrleansExample\\OrleansExample.csproj",
       "samples\\WebApplication.Shared\\WebApplication.Shared.csproj",
       "samples\\MultiTarget\\MultiTarget.csproj",
-      "samples\\ExampleExtensions\\ExampleExtensions.csproj"
+      "samples\\ExampleExtensions\\ExampleExtensions.csproj",
+      "samples\\NewtonsoftJsonExample\\NewtonsoftJsonExample.Dtos\\NewtonsoftJsonExample.Dtos.csproj",
+      "samples\\NewtonsoftJsonExample\\NewtonsoftJsonExample.Converters\\NewtonsoftJsonExample.Converters.csproj"
     ]
   }
 }
