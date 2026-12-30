@@ -47,6 +47,12 @@ internal class GenerateCodeForOrleansSerializers
             : $"[assembly: global::Orleans.Serialization.Configuration.TypeManifestProvider(typeof({fullNamespace}.{item.VoTypeName}OrleansProvider))]";
 
         
+        bool wrapInTagDelimited = item.IsTheWrapperAValueType && item.UnderlyingType.IsReferenceType;
+
+        string serializerClass = wrapInTagDelimited
+            ? GenerateTagDelimitedSerializer(accessor, unescapedWrapperName, wrapperName, item.VoTypeName, underlyingTypeName)
+            : GenerateDirectSerializer(accessor, unescapedWrapperName, wrapperName, item.VoTypeName, underlyingTypeName);
+
         string sb =
             $$"""
               {{GeneratedCodeSegments.Preamble}}
@@ -55,26 +61,7 @@ internal class GenerateCodeForOrleansSerializers
 
               {{ns}}
                   
-              {{accessor}} sealed class {{unescapedWrapperName}}OrleansSerializer : global::Orleans.Serialization.Codecs.IFieldCodec<{{item.VoTypeName}}>
-              {
-                  public void WriteField<TBufferWriter>(ref global::Orleans.Serialization.Buffers.Writer<TBufferWriter> writer, uint fieldIdDelta, System.Type expectedType, {{item.VoTypeName}} value)
-                      where TBufferWriter : global::System.Buffers.IBufferWriter<byte>
-                  {
-                      var baseCodec = writer.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
-                      baseCodec.WriteField(ref writer, fieldIdDelta, typeof({{underlyingTypeName}}), value.Value);
-                  }
-              
-                  public {{item.VoTypeName}} ReadValue<TInput>(ref global::Orleans.Serialization.Buffers.Reader<TInput> reader, global::Orleans.Serialization.WireProtocol.Field field)
-                  {
-                      var baseCodec = reader.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
-                      var baseValue = baseCodec.ReadValue(ref reader, field);
-                      return UnsafeDeserialize(default, baseValue);
-                  }
-                  
-                  [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
-                  static extern {{wrapperName}} UnsafeDeserialize({{wrapperName}} @this, {{underlyingTypeName}} value);      
-                  
-              }
+              {{serializerClass}}
               
               {{accessor}} sealed class {{unescapedWrapperName}}OrleansCopier : global::Orleans.Serialization.Cloning.IDeepCopier<{{item.VoTypeName}}>
               {
@@ -100,6 +87,96 @@ internal class GenerateCodeForOrleansSerializers
         string filename = Util.SanitizeToALegalFilename(unsanitized);
         return new SerializerEntry(filename, sb);
     }
+
+    private static string GenerateDirectSerializer(
+        string accessor,
+        string unescapedWrapperName,
+        string wrapperName,
+        string voTypeName,
+        string underlyingTypeName) =>
+        $$"""
+          {{accessor}} sealed class {{unescapedWrapperName}}OrleansSerializer : global::Orleans.Serialization.Codecs.IFieldCodec<{{voTypeName}}>
+          {
+              public void WriteField<TBufferWriter>(ref global::Orleans.Serialization.Buffers.Writer<TBufferWriter> writer, uint fieldIdDelta, System.Type expectedType, {{voTypeName}} value)
+                  where TBufferWriter : global::System.Buffers.IBufferWriter<byte>
+              {
+                  var baseCodec = writer.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
+                  baseCodec.WriteField(ref writer, fieldIdDelta, typeof({{underlyingTypeName}}), value.Value);
+              }
+          
+              public {{voTypeName}} ReadValue<TInput>(ref global::Orleans.Serialization.Buffers.Reader<TInput> reader, global::Orleans.Serialization.WireProtocol.Field field)
+              {
+                  var baseCodec = reader.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
+                  var baseValue = baseCodec.ReadValue(ref reader, field);
+                  return UnsafeDeserialize(default, baseValue);
+              }
+              
+              [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
+              static extern {{wrapperName}} UnsafeDeserialize({{wrapperName}} @this, {{underlyingTypeName}} value);      
+              
+          }
+          """;
+
+    private static string GenerateTagDelimitedSerializer(
+        string accessor,
+        string unescapedWrapperName,
+        string wrapperName,
+        string voTypeName,
+        string underlyingTypeName) =>
+        $$"""
+          {{accessor}} sealed class {{unescapedWrapperName}}OrleansSerializer : global::Orleans.Serialization.Codecs.IFieldCodec<{{voTypeName}}>
+          {
+              private static readonly global::System.Type _codecFieldType = typeof({{underlyingTypeName}});
+
+              public void WriteField<TBufferWriter>(ref global::Orleans.Serialization.Buffers.Writer<TBufferWriter> writer, uint fieldIdDelta, System.Type expectedType, {{voTypeName}} value)
+                  where TBufferWriter : global::System.Buffers.IBufferWriter<byte>
+              {
+                  global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(writer.Session);
+                  writer.WriteFieldHeader(fieldIdDelta, expectedType, typeof({{voTypeName}}), global::Orleans.Serialization.WireProtocol.WireType.TagDelimited);
+
+                  var baseCodec = writer.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
+                  baseCodec.WriteField(ref writer, 0, _codecFieldType, value.Value);
+                  writer.WriteEndObject();
+              }
+           
+              public {{voTypeName}} ReadValue<TInput>(ref global::Orleans.Serialization.Buffers.Reader<TInput> reader, global::Orleans.Serialization.WireProtocol.Field field)
+              {
+                  field.EnsureWireTypeTagDelimited();
+                  global::Orleans.Serialization.Codecs.ReferenceCodec.MarkValueField(reader.Session);
+
+                  var baseCodec = reader.Session.CodecProvider.GetCodec<{{underlyingTypeName}}>();
+                  var baseValue = default({{underlyingTypeName}});
+                  uint fieldId = 0;
+
+                  while (true)
+                  {
+                      var header = global::Orleans.Serialization.Codecs.FieldHeaderCodec.ReadFieldHeader(ref reader);
+
+                      if (header.IsEndBaseOrEndObject)
+                      {
+                          break;
+                      }
+
+                      fieldId += header.FieldIdDelta;
+                      
+                      if (fieldId == 0)
+                      {
+                          baseValue = baseCodec.ReadValue(ref reader, header);
+                      }
+                      else
+                      {
+                          global::Orleans.Serialization.Codecs.ConsumeFieldExtension.ConsumeUnknownField(ref reader, header);
+                      }
+                  }
+
+                  return UnsafeDeserialize(default, baseValue);
+              }
+              
+              [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
+              static extern {{wrapperName}} UnsafeDeserialize({{wrapperName}} @this, {{underlyingTypeName}} value);      
+              
+          }
+          """;
 
     private static string GetNullCheck(VoWorkItem item) => item.IsTheWrapperAReferenceType ? "if (input is null) return null;" : "";
 }
