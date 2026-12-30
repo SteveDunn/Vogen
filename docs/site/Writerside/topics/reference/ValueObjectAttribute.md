@@ -164,3 +164,27 @@ public partial class Conversions;
 ```
 
 See [Integrations](Integration.md#conversion-code-in-a-different-project) for complete usage and registration examples.
+
+### `MayBeUninitializedAttribute` and `SetsUninitializedMembersAttribute`
+
+Attributes used to configure initialization checks for analyzer rule [`VOG038`](Analyzer-Rules.md#vog038-value-object-member-should-be-initialized):
+
+| Attribute | Target | Description |
+| --- | --- | --- |
+| `MayBeUninitializedAttribute` | `Field`, `Property` | Suppresses `VOG038` on a value object field or property that is intentionally populated dynamically (for example, by an EF Core interceptor). When placed on an interface or base property, suppression flows down to implementing and overriding properties. |
+| `SetsUninitializedMembersAttribute` | `Constructor` | Marks a constructor as initializing all value object members on the containing type (analogous to `SetsRequiredMembersAttribute`), suppressing `VOG038` when members are assigned indirectly via helper methods. |
+
+Example:
+
+```c#
+public interface IAuditable
+{
+    [MayBeUninitialized]
+    DateModifiedVo DateModified { get; }
+}
+
+public class DbEntity : IAuditable
+{
+    public DateModifiedVo DateModified { get; private init; }
+}
+```

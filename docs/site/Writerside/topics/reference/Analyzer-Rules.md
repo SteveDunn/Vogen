@@ -41,7 +41,7 @@ Vogen emits diagnostics from both its source generator and its Roslyn analyzers.
 | VOG035 | Error | Value object referenced in a conversion marker must explicitly specify its primitive type |
 | VOG036 | Error | Both implicit and explicit casts specified |
 | VOG037 | Warning | `NumericsGeneration.Generate` has no effect |
-| VOG038 | Info | Value Object property should be initialized |
+| VOG038 | Info | Value Object member should be initialized |
 | VOG039 | Warning | `StringDefaultComparison` has no effect |
 | VOG040 | Error | Calling `GetValueOrDefault()` on a nullable Value Object is prohibited |
 
@@ -603,11 +603,11 @@ A value object has `NumericsGeneration.Generate` configured, but its underlying 
 
 **Suppression:** `#pragma warning disable VOG037` or `.editorconfig`.
 
-## VOG038: Value Object property should be initialized
+## VOG038: Value Object member should be initialized
 
 **Severity:** Info
 
-A non-static, non-nullable property on a class or struct (other than a value object itself) has a value object type, has a `set` or `init` accessor, is not marked `required`, and has no initializer. Constructing the containing type without setting the property can leave it with an uninitialized value object at runtime (common with EF Core entities and DTOs).
+A field or property on a class, struct, or record (other than a value object itself) has a non-nullable value object type, is not marked `required`, is not annotated with `[MayBeUninitialized]`, and is not initialized inline or in every constructor (or static constructor for static members). Constructing the containing type without initializing the member can leave it with an uninitialized value object at runtime (common with EF Core entities and DTOs).
 
 ```c#
 // Bad
@@ -621,14 +621,23 @@ public class Order
 {
     public CustomerId? CustomerId { get; set; }          // nullable
     // or: public required CustomerId CustomerId { get; set; } // required
-    // or: public CustomerId CustomerId { get; set; } = CustomerId.Unspecified; // initialized
-    // or: public CustomerId CustomerId { get; } // getter-only (set via constructor)
+    // or: public CustomerId CustomerId { get; set; } = CustomerId.Unspecified; // initialized inline
+    // or: assigned in every constructor (including chained : this(...) / : base(...) constructors)
+    // or: [MayBeUninitialized] public CustomerId CustomerId { get; set; } // populated dynamically (e.g. EF Core interceptor)
 }
 ```
 
-**How to fix:** Make the property nullable, add the `required` modifier, provide an initializer, or make it getter-only.
+For constructors that initialize value object members indirectly (for example, via a helper method), decorate the constructor with `[SetsUninitializedMembers]`.
 
-**Suppression:** `#pragma warning disable VOG038` or `.editorconfig`.
+`[MayBeUninitialized]` also flows down from interface properties and overridden base properties to implementing and overriding properties.
+
+**Code fixes:**
+- **Mark member as 'required'** — adds the `required` modifier when valid for the member and target C# version.
+- **Make member type nullable** — changes the member's type to its nullable equivalent (`MyVo?`).
+
+**How to fix:** Make the member nullable, add the `required` modifier, provide an inline initializer, assign it in every constructor, decorate the member with `[MayBeUninitialized]`, or decorate the constructor with `[SetsUninitializedMembers]`.
+
+**Suppression:** `[MayBeUninitialized]`, `[SetsUninitializedMembers]`, `#pragma warning disable VOG038`, or `.editorconfig`.
 
 ## VOG039: `StringDefaultComparison` has no effect
 
