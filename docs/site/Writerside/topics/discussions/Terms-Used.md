@@ -57,7 +57,6 @@ could expose `Centigrade.WaterFreezingPoint` so callers can use that name
 instead of repeating `Centigrade.From(0.0f)`.
 See [Specifying pre-set values](Specifying-pre-set-values.md).
 A glossary of the core concepts, attributes, generated members, and configuration terms used throughout the Vogen documentation.
-</card-summary>
 
 This page defines the recurring terminology used in Vogen's documentation, analyzers, and API.
 
@@ -140,7 +139,7 @@ Generated code that bridges value objects with serialization formats, ORMs, and 
 * BSON / MongoDB (`Bson`)
 * MessagePack (`MessagePack`)
 * Microsoft Orleans (`Orleans`)
-* XML (`XmlSerializable`)
+* XML (`XmlSerializable`)~~~~
 * ServiceStack.Text (`ServiceStackDotText`)
 
 See [Serialize Value Objects](Integration.md) and [Conversion Mechanisms](conversion-mechanisms.md).
