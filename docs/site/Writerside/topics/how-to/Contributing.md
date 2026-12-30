@@ -1,6 +1,19 @@
 # Contributing
 
-We'll happily accept contributions from the community!  There's an open [list of issues here](https://github.com/SteveDunn/Vogen/issues).
+We'll happily accept contributions from the community! There's an open [list of issues here](https://github.com/SteveDunn/Vogen/issues), and full contribution guidelines in [CONTRIBUTING.md](https://github.com/SteveDunn/Vogen/blob/main/CONTRIBUTING.md).
+
+## AI-Assisted Contributions & Licensing
+
+AI coding assistants (such as GitHub Copilot, Claude, ChatGPT, etc.) are welcome for helping with issue analysis, bug fixes, tests, and documentation. The repository includes [`.github/copilot-instructions.md`](https://github.com/SteveDunn/Vogen/blob/main/.github/copilot-instructions.md) to help AI tools follow Vogen's architecture and test workflows.
+
+When submitting an AI-assisted PR:
+
+* **You own the contribution**: Review and understand every line in your diff, verify the build and relevant tests locally, and be ready to respond to review feedback.
+* **Keep changes focused**: Remove unrelated refactors or noisy changes that AI tools sometimes introduce.
+* **Be transparent**: Briefly noting substantial AI assistance (and how you verified the change) in your PR description is appreciated.
+* **Licensing**: By submitting a contribution, you confirm you have the right to provide it under the project's [Apache License 2.0](https://github.com/SteveDunn/Vogen/blob/main/LICENSE) without introducing incompatibly licensed third-party code.
+
+## Development Workflow
 
 The flow is:
 
