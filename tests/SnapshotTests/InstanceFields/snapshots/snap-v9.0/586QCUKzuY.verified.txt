@@ -76,7 +76,7 @@ namespace Whatever
     [global::System.ComponentModel.TypeConverter(typeof(internal_partial_record_classcharTypeConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(internal_partial_record_classcharDebugView))]
     [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Char, Value = { _value }")]
-    internal partial record class internal_partial_record_classchar : global::System.IEquatable<internal_partial_record_classchar>, global::System.IEquatable<global::System.Char>, global::System.IComparable<internal_partial_record_classchar>, global::System.IComparable, global::System.IFormattable, global::System.ISpanFormattable, global::System.IUtf8SpanFormattable, global::System.IConvertible
+    internal partial record class internal_partial_record_classchar : global::System.IEquatable<internal_partial_record_classchar>, global::System.IEquatable<global::System.Char>, global::System.IComparable<internal_partial_record_classchar>, global::System.IComparable, global::System.IParsable<internal_partial_record_classchar>, global::System.ISpanParsable<internal_partial_record_classchar>, global::System.IUtf8SpanParsable<internal_partial_record_classchar>, global::System.IFormattable, global::System.ISpanFormattable, global::System.IUtf8SpanFormattable, global::System.IConvertible
     {
 #if DEBUG
 private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
@@ -263,6 +263,51 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             return false;
         }
 
+        /// <inheritdoc/>
+        static global::System.Boolean global::System.IParsable<internal_partial_record_classchar>.TryParse([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out internal_partial_record_classchar result)
+        {
+            if (__TryParse<global::System.Char>(s, provider, out var __v))
+            {
+                result = new internal_partial_record_classchar(__v);
+                return true;
+            }
+
+            result = default;
+            return false;
+            static global::System.Boolean __TryParse<__T>([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+                where __T : global::System.IParsable<__T> => __T.TryParse(__s, __provider, out __result);
+        }
+
+        /// <inheritdoc/>
+        static global::System.Boolean global::System.ISpanParsable<internal_partial_record_classchar>.TryParse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out internal_partial_record_classchar result)
+        {
+            if (__TryParse<global::System.Char>(s, provider, out var __v))
+            {
+                result = new internal_partial_record_classchar(__v);
+                return true;
+            }
+
+            result = default;
+            return false;
+            static global::System.Boolean __TryParse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+                where __T : global::System.ISpanParsable<__T> => __T.TryParse(__s, __provider, out __result);
+        }
+
+        /// <inheritdoc/>
+        static global::System.Boolean global::System.IUtf8SpanParsable<internal_partial_record_classchar>.TryParse(global::System.ReadOnlySpan<global::System.Byte> utf8Text, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out internal_partial_record_classchar result)
+        {
+            if (__TryParse<global::System.Char>(utf8Text, provider, out var __v))
+            {
+                result = new internal_partial_record_classchar(__v);
+                return true;
+            }
+
+            result = default;
+            return false;
+            static global::System.Boolean __TryParse<__T>(global::System.ReadOnlySpan<global::System.Byte> __utf8Text, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+                where __T : global::System.IUtf8SpanParsable<__T> => __T.TryParse(__utf8Text, __provider, out __result);
+        }
+
         /// <inheritdoc cref = "char.Parse(string)"/>
         /// <summary>
         /// </summary>
@@ -274,6 +319,33 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
         {
             var r = global::System.Char.Parse(s);
             return From(r);
+        }
+
+        /// <inheritdoc/>
+        static internal_partial_record_classchar global::System.IParsable<internal_partial_record_classchar>.Parse(global::System.String s, global::System.IFormatProvider provider)
+        {
+            var r = __Parse<global::System.Char>(s, provider);
+            return From(r);
+            static __T __Parse<__T>(global::System.String __s, global::System.IFormatProvider __provider)
+                where __T : global::System.IParsable<__T> => __T.Parse(__s, __provider);
+        }
+
+        /// <inheritdoc/>
+        static internal_partial_record_classchar global::System.ISpanParsable<internal_partial_record_classchar>.Parse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider)
+        {
+            var r = __Parse<global::System.Char>(s, provider);
+            return From(r);
+            static __T __Parse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider)
+                where __T : global::System.ISpanParsable<__T> => __T.Parse(__s, __provider);
+        }
+
+        /// <inheritdoc/>
+        static internal_partial_record_classchar global::System.IUtf8SpanParsable<internal_partial_record_classchar>.Parse(global::System.ReadOnlySpan<global::System.Byte> utf8Text, global::System.IFormatProvider provider)
+        {
+            var r = __Parse<global::System.Char>(utf8Text, provider);
+            return From(r);
+            static __T __Parse<__T>(global::System.ReadOnlySpan<global::System.Byte> __utf8Text, global::System.IFormatProvider __provider)
+                where __T : global::System.IUtf8SpanParsable<__T> => __T.Parse(__utf8Text, __provider);
         }
 
 #nullable enable

@@ -4104,7 +4104,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 [global::System.ComponentModel.TypeConverter(typeof(MyVoBoolTypeConverter))]
 [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(MyVoBoolDebugView))]
 [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Boolean, Value = { _value }")]
-public partial class MyVoBool : global::System.IEquatable<MyVoBool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<MyVoBool>, global::System.IComparable, global::System.IConvertible
+public partial class MyVoBool : global::System.IEquatable<MyVoBool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<MyVoBool>, global::System.IComparable, global::System.IParsable<MyVoBool>, global::System.ISpanParsable<MyVoBool>, global::System.IConvertible
 {
 #if DEBUG
 private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
@@ -4312,6 +4312,36 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
         return false;
     }
 
+    /// <inheritdoc/>
+    static global::System.Boolean global::System.IParsable<MyVoBool>.TryParse([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out MyVoBool result)
+    {
+        if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+        {
+            result = new MyVoBool(__v);
+            return true;
+        }
+
+        result = default;
+        return false;
+        static global::System.Boolean __TryParse<__T>([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+            where __T : global::System.IParsable<__T> => __T.TryParse(__s, __provider, out __result);
+    }
+
+    /// <inheritdoc/>
+    static global::System.Boolean global::System.ISpanParsable<MyVoBool>.TryParse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out MyVoBool result)
+    {
+        if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+        {
+            result = new MyVoBool(__v);
+            return true;
+        }
+
+        result = default;
+        return false;
+        static global::System.Boolean __TryParse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+            where __T : global::System.ISpanParsable<__T> => __T.TryParse(__s, __provider, out __result);
+    }
+
     /// <inheritdoc cref = "bool.Parse(System.ReadOnlySpan{char})"/>
     /// <summary>
     /// </summary>
@@ -4336,6 +4366,24 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
     {
         var r = global::System.Boolean.Parse(value);
         return From(r);
+    }
+
+    /// <inheritdoc/>
+    static MyVoBool global::System.IParsable<MyVoBool>.Parse(global::System.String s, global::System.IFormatProvider provider)
+    {
+        var r = __Parse<global::System.Boolean>(s, provider);
+        return From(r);
+        static __T __Parse<__T>(global::System.String __s, global::System.IFormatProvider __provider)
+            where __T : global::System.IParsable<__T> => __T.Parse(__s, __provider);
+    }
+
+    /// <inheritdoc/>
+    static MyVoBool global::System.ISpanParsable<MyVoBool>.Parse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider)
+    {
+        var r = __Parse<global::System.Boolean>(s, provider);
+        return From(r);
+        static __T __Parse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider)
+            where __T : global::System.ISpanParsable<__T> => __T.Parse(__s, __provider);
     }
 
 #nullable enable
@@ -4644,7 +4692,7 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
 [global::System.ComponentModel.TypeConverter(typeof(@boolTypeConverter))]
 [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(@boolDebugView))]
 [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Boolean, Value = { _value }")]
-public partial class @bool : global::System.IEquatable<@bool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<@bool>, global::System.IComparable, global::System.IConvertible
+public partial class @bool : global::System.IEquatable<@bool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<@bool>, global::System.IComparable, global::System.IParsable<@bool>, global::System.ISpanParsable<@bool>, global::System.IConvertible
 {
 #if DEBUG
 private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
@@ -4852,6 +4900,36 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
         return false;
     }
 
+    /// <inheritdoc/>
+    static global::System.Boolean global::System.IParsable<@bool>.TryParse([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out @bool result)
+    {
+        if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+        {
+            result = new @bool(__v);
+            return true;
+        }
+
+        result = default;
+        return false;
+        static global::System.Boolean __TryParse<__T>([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+            where __T : global::System.IParsable<__T> => __T.TryParse(__s, __provider, out __result);
+    }
+
+    /// <inheritdoc/>
+    static global::System.Boolean global::System.ISpanParsable<@bool>.TryParse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out @bool result)
+    {
+        if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+        {
+            result = new @bool(__v);
+            return true;
+        }
+
+        result = default;
+        return false;
+        static global::System.Boolean __TryParse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+            where __T : global::System.ISpanParsable<__T> => __T.TryParse(__s, __provider, out __result);
+    }
+
     /// <inheritdoc cref = "bool.Parse(System.ReadOnlySpan{char})"/>
     /// <summary>
     /// </summary>
@@ -4876,6 +4954,24 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
     {
         var r = global::System.Boolean.Parse(value);
         return From(r);
+    }
+
+    /// <inheritdoc/>
+    static @bool global::System.IParsable<@bool>.Parse(global::System.String s, global::System.IFormatProvider provider)
+    {
+        var r = __Parse<global::System.Boolean>(s, provider);
+        return From(r);
+        static __T __Parse<__T>(global::System.String __s, global::System.IFormatProvider __provider)
+            where __T : global::System.IParsable<__T> => __T.Parse(__s, __provider);
+    }
+
+    /// <inheritdoc/>
+    static @bool global::System.ISpanParsable<@bool>.Parse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider)
+    {
+        var r = __Parse<global::System.Boolean>(s, provider);
+        return From(r);
+        static __T __Parse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider)
+            where __T : global::System.ISpanParsable<__T> => __T.Parse(__s, __provider);
     }
 
 #nullable enable

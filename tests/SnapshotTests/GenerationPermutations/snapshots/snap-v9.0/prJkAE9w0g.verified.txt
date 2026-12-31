@@ -76,7 +76,7 @@ namespace Whatever
     [global::Newtonsoft.Json.JsonConverter(typeof(public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterboolNewtonsoftJsonConverter))]
     [global::System.Diagnostics.DebuggerTypeProxyAttribute(typeof(public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterboolDebugView))]
     [global::System.Diagnostics.DebuggerDisplayAttribute("Underlying type: global::System.Boolean, Value = { _value }")]
-    public sealed partial record class public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool : global::System.IEquatable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.IComparable, global::System.IConvertible
+    public sealed partial record class public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool : global::System.IEquatable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.IEquatable<global::System.Boolean>, global::System.IComparable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.IComparable, global::System.IParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.ISpanParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>, global::System.IConvertible
     {
 #if DEBUG
 private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
@@ -283,6 +283,36 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             return false;
         }
 
+        /// <inheritdoc/>
+        static global::System.Boolean global::System.IParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>.TryParse([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool result)
+        {
+            if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+            {
+                result = new public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool(__v);
+                return true;
+            }
+
+            result = default;
+            return false;
+            static global::System.Boolean __TryParse<__T>([global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] global::System.String __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+                where __T : global::System.IParsable<__T> => __T.TryParse(__s, __provider, out __result);
+        }
+
+        /// <inheritdoc/>
+        static global::System.Boolean global::System.ISpanParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>.TryParse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool result)
+        {
+            if (__TryParse<global::System.Boolean>(s, provider, out var __v))
+            {
+                result = new public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool(__v);
+                return true;
+            }
+
+            result = default;
+            return false;
+            static global::System.Boolean __TryParse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider, [global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out __T __result)
+                where __T : global::System.ISpanParsable<__T> => __T.TryParse(__s, __provider, out __result);
+        }
+
         /// <inheritdoc cref = "bool.Parse(System.ReadOnlySpan{char})"/>
         /// <summary>
         /// </summary>
@@ -307,6 +337,24 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
         {
             var r = global::System.Boolean.Parse(value);
             return From(r);
+        }
+
+        /// <inheritdoc/>
+        static public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool global::System.IParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>.Parse(global::System.String s, global::System.IFormatProvider provider)
+        {
+            var r = __Parse<global::System.Boolean>(s, provider);
+            return From(r);
+            static __T __Parse<__T>(global::System.String __s, global::System.IFormatProvider __provider)
+                where __T : global::System.IParsable<__T> => __T.Parse(__s, __provider);
+        }
+
+        /// <inheritdoc/>
+        static public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool global::System.ISpanParsable<public_sealed_partial_record_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterbool>.Parse(global::System.ReadOnlySpan<global::System.Char> s, global::System.IFormatProvider provider)
+        {
+            var r = __Parse<global::System.Boolean>(s, provider);
+            return From(r);
+            static __T __Parse<__T>(global::System.ReadOnlySpan<global::System.Char> __s, global::System.IFormatProvider __provider)
+                where __T : global::System.ISpanParsable<__T> => __T.Parse(__s, __provider);
         }
 
 #nullable enable
