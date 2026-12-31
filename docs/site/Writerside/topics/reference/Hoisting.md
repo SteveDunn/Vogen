@@ -6,7 +6,7 @@ Here is what is hoisted:
 
 ## Parsing        
 
-Any method named `Parse` or `TryParse` from the underlying primitive is hoisted.
+Public static non-generic `Parse` and `TryParse` methods from the underlying primitive are hoisted.
 Also, the `IParsable`
 family of interfaces (including `ISpanParsable` and `IUtf8SpanParsable`)
 implemented by the primitive (publicly, explicitly, or via static default interface methods on C# 11+) are hoisted.
@@ -35,7 +35,7 @@ Vogen automatically selects the richest interface the underlying type supports:
 
 Requires C# 11 or later. If the underlying type does not implement `INumberBase<T>` at all, a [VOG037](Analyzer-Rules.md) warning is emitted and nothing is generated.
 
-> **Note:** Types whose `INumberBase<T>` `NumberStyles` `Parse`/`TryParse` overloads are explicit-only (e.g. `char`) will not have numeric interfaces generated because those overloads are not publicly hoisted.
+> **Note:** Numeric interface generation currently requires the underlying type to publicly implement `IParsable<T>` (and its `INumberBase<T>` `NumberStyles` `Parse`/`TryParse` overloads), so types such as `char` do not have numeric interfaces generated.
 
 ## IConvertible
 

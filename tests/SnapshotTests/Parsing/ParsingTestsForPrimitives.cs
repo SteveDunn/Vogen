@@ -465,6 +465,11 @@ public class ParsingTestsForPrimitives
                         public partial struct BoolVoCSharp10
                         {
                         }
+
+                        [ValueObject(typeof(int))]
+                        public partial struct IntVoCSharp10
+                        {
+                        }
                         """)
             .RunOn(TargetFramework.Net8_0);
     }
@@ -495,6 +500,112 @@ public class ParsingTestsForPrimitives
 
                         [ValueObject<IMyParsable>(conversions: Conversions.None, fromPrimitiveCasting: CastOperator.None, toPrimitiveCasting: CastOperator.None)]
                         public partial class MyVo;
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
+    [Fact]
+    public Task Dual_public_and_explicit_IParsable_on_underlying_type_preserves_both_paths()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using System;
+                        using System.Diagnostics.CodeAnalysis;
+                        using Vogen;
+
+                        namespace Whatever;
+
+                        public readonly record struct DualParsable(int Value) : IParsable<DualParsable>
+                        {
+                            public static DualParsable Parse(string s, IFormatProvider? provider) => new(1);
+                            static DualParsable IParsable<DualParsable>.Parse(string s, IFormatProvider? provider) => new(2);
+
+                            public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out DualParsable result)
+                            {
+                                result = new(1);
+                                return s is not null;
+                            }
+
+                            static bool IParsable<DualParsable>.TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out DualParsable result)
+                            {
+                                result = new(2);
+                                return s is not null;
+                            }
+                        }
+
+                        [ValueObject<DualParsable>(conversions: Conversions.None)]
+                        public partial struct DualVo;
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
+    [Fact]
+    public Task Ref_returning_Parse_on_wrapper_still_emits_explicit_IParsable()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using System;
+                        using Vogen;
+
+                        namespace Whatever;
+
+                        [ValueObject<bool>(conversions: Conversions.None)]
+                        public partial struct RefParseVo
+                        {
+                            public static ref RefParseVo Parse(string s, IFormatProvider? provider) =>
+                                throw new NotImplementedException();
+                        }
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
+    [Fact]
+    public Task Does_not_emit_IParsable_for_nullable_TSelf_underlying_type()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using System;
+                        using System.Diagnostics.CodeAnalysis;
+                        using Vogen;
+
+                        namespace Whatever;
+
+                        public sealed class NullableSelf : IParsable<NullableSelf?>
+                        {
+                            static NullableSelf? IParsable<NullableSelf?>.Parse(string s, IFormatProvider? provider) => null;
+
+                            static bool IParsable<NullableSelf?>.TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out NullableSelf? result)
+                            {
+                                result = null;
+                                return true;
+                            }
+                        }
+
+                        [ValueObject<NullableSelf>(conversions: Conversions.None)]
+                        public partial class VoNullableSelf;
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
+    [Fact]
+    public Task Wrapper_named_provider_with_validation_and_normalization_compiles_cleanly()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using Vogen;
+
+                        namespace Whatever;
+
+                        [ValueObject<bool>(conversions: Conversions.None)]
+                        public partial struct @provider
+                        {
+                            private static bool NormalizeInput(bool value) => value;
+                            private static Validation Validate(bool value) => Validation.Ok;
+                        }
                         """)
             .RunOnNet8AndGreater();
     }

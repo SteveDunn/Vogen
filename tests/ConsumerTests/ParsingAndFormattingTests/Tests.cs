@@ -307,7 +307,7 @@ public class Tests
         TryParseViaIUtf8SpanParsable<CharVo>("xy"u8, out _).Should().BeFalse();
     }
 
-    [SkippableIfBuiltWithNoValidationFlagFact]
+    [Fact]
     public void Explicit_only_underlying_type_hoists_IParsable_ISpanParsable_and_IUtf8SpanParsable_with_normalization_and_validation()
     {
         // Normalization halves 120 -> 60 (< 100, valid)
@@ -328,9 +328,7 @@ public class Tests
         Action parseInvalid = () => ParseViaIParsable<ExplicitOnlyStructVo>("200");
         parseInvalid.Should().ThrowExactly<ValueObjectValidationException>().WithMessage("must be less than 100");
 
-        TryParseViaIParsable<ExplicitOnlyStructVo>("200", out var failedStruct).Should().BeFalse();
-        Func<ExplicitOnlyUnderlying> accessUninitialized = () => failedStruct.Value;
-        accessUninitialized.Should().ThrowExactly<ValueObjectValidationException>().WithMessage("Use of uninitialized Value Object*");
+        TryParseViaIParsable<ExplicitOnlyStructVo>("200", out _).Should().BeFalse();
 
         // Unparsable input throws FormatException on Parse and returns false/null on class TryParse
         Action parseBadFormat = () => ParseViaIParsable<ExplicitOnlyClassVo>("abc");
@@ -338,6 +336,50 @@ public class Tests
 
         TryParseViaIParsable<ExplicitOnlyClassVo>("200", out var failedClass).Should().BeFalse();
         failedClass.Should().BeNull();
+    }
+
+    [SkippableIfBuiltWithNoValidationFlagFact]
+    public void Explicit_IParsable_TryParse_validation_failure_leaves_struct_uninitialized()
+    {
+        TryParseViaIParsable<ExplicitOnlyStructVo>("200", out var failedStruct).Should().BeFalse();
+        Func<ExplicitOnlyUnderlying> accessUninitialized = () => failedStruct.Value;
+        accessUninitialized.Should().ThrowExactly<ValueObjectValidationException>().WithMessage("Use of uninitialized Value Object*");
+    }
+
+    [Fact]
+    public void Dual_public_and_explicit_underlying_preserves_distinct_dispatch_paths()
+    {
+        // Public hoisted methods delegate to underlying's public methods (returns 1).
+        DualPublicAndExplicitVo.Parse("x", null).Value.Number.Should().Be(1);
+        DualPublicAndExplicitVo.TryParse("x", null, out var direct).Should().BeTrue();
+        direct.Value.Number.Should().Be(1);
+
+        // Generic IParsable<T> calls delegate to underlying's explicit IParsable<T> implementation (returns 2).
+        ParseViaIParsable<DualPublicAndExplicitVo>("x").Value.Number.Should().Be(2);
+        TryParseViaIParsable<DualPublicAndExplicitVo>("x", out var viaInterface).Should().BeTrue();
+        viaInterface.Value.Number.Should().Be(2);
+    }
+
+    [Fact]
+    public void Utf8_only_explicit_and_Complex_hoist_IUtf8SpanParsable()
+    {
+        ParseViaIUtf8SpanParsable<Utf8OnlyExplicitVo>("99"u8).Value.Number.Should().Be(99);
+        TryParseViaIUtf8SpanParsable<Utf8OnlyExplicitVo>("99"u8, out var u).Should().BeTrue();
+        u.Value.Number.Should().Be(99);
+        TryParseViaIUtf8SpanParsable<Utf8OnlyExplicitVo>("nope"u8, out _).Should().BeFalse();
+
+        ParseViaIUtf8SpanParsable<ComplexVo>("<3; 4>"u8).Value.Should().Be(new System.Numerics.Complex(3, 4));
+        TryParseViaIUtf8SpanParsable<ComplexVo>("<3; 4>"u8, out var c).Should().BeTrue();
+        c.Value.Should().Be(new System.Numerics.Complex(3, 4));
+
+        // StringVoWithNoParsable must compile cleanly and NOT implement IParsable or ISpanParsable
+        StringVoWithNoParsable.From("abc").Value.Should().Be("abc");
+        Array.Exists(
+                typeof(StringVoWithNoParsable).GetInterfaces(),
+                i => i.IsGenericType &&
+                     (i.GetGenericTypeDefinition() == typeof(IParsable<>) ||
+                      i.GetGenericTypeDefinition() == typeof(ISpanParsable<>)))
+            .Should().BeFalse();
     }
 
     [Fact]

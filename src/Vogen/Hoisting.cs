@@ -36,13 +36,20 @@ public static class Hoisting
 
         bool emitNullableAware = signatureSource is not null;
 
-        var inheritDocRef = isExplicitInterfaceImplementation
-            ? interfaceSymbol.ToString()
-            : methodSymbol.OriginalDefinition.ToString()!
-                .Replace("<", "{")
-                .Replace(">", "}");
+        if (forceExplicit)
+        {
+            sb.AppendLine("/// <inheritdoc />");
+        }
+        else
+        {
+            var inheritDocRef = isExplicitInterfaceImplementation
+                ? interfaceSymbol.ToString()
+                : methodSymbol.OriginalDefinition.ToString()!
+                    .Replace("<", "{")
+                    .Replace(">", "}");
 
-        sb.AppendLine($"""/// <inheritdoc cref="{inheritDocRef}"/>""");
+            sb.AppendLine($"""/// <inheritdoc cref="{inheritDocRef}"/>""");
+        }
 
         // Append method attributes, ignoring NullableAttribute
         foreach (var attribute in methodSymbol.GetAttributesExcludingNullableAttribute())
@@ -98,8 +105,12 @@ public static class Hoisting
 
         string parameterNames = string.Join(", ", nameAndRefKinds.Select(x => $"{x.RefKind} {x.Name}"));
 
+        string interfaceDisplayName = forceExplicit
+            ? interfaceSymbol.FullNameWithGlobalAlias()
+            : interfaceSymbol.EscapedFullName();
+
         string valueAccessor = isExplicitInterfaceImplementation
-            ? $"(Value as {interfaceSymbol.EscapedFullName()}){(emitNullableAware ? "!" : string.Empty)}"
+            ? $"(Value as {interfaceDisplayName}){(emitNullableAware ? "!" : string.Empty)}"
             : "Value";
 
         string body = $$"""

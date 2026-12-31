@@ -313,24 +313,26 @@ internal static class MethodDiscovery
                     continue;
                 }
 
-                if (s.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal)
+                if (s.DeclaredAccessibility != Accessibility.Public)
                 {
                     continue;
                 }
 
                 var ps = s.GetParameters();
 
-                if (ps.Length == 0)
+                if (ps.Length < 2)
                 {
                     continue;
                 }
 
-                if (s.ReturnType.Name != nameof(Boolean))
+                if (s.ReturnType.SpecialType != SpecialType.System_Boolean)
                 {
                     continue;
                 }
 
-                if (!SymbolEqualityComparer.Default.Equals(ps[ps.Length-1].Type, primitiveSymbol))
+                IParameterSymbol lastParameter = ps[ps.Length - 1];
+                if (lastParameter.RefKind != RefKind.Out ||
+                    !SymbolEqualityComparer.Default.Equals(lastParameter.Type, primitiveSymbol))
                 {
                     continue;
                 }
@@ -385,7 +387,7 @@ internal static class MethodDiscovery
                     continue;
                 }
 
-                if (s.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal)
+                if (s.DeclaredAccessibility != Accessibility.Public)
                 {
                     continue;
                 }

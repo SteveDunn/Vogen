@@ -123,8 +123,6 @@ public class ParsingInformation
     
     public required List<IMethodSymbol> ParseMethodsOnThePrimitive { get; init; }
 
-    public bool PrimitiveHasNoParseOrTryParseMethods => TryParseMethodsOnThePrimitive.Count == 0 && ParseMethodsOnThePrimitive.Count == 0;
-
     public required bool UnderlyingIsAString { get; init; }
     
     // ReSharper disable once InconsistentNaming

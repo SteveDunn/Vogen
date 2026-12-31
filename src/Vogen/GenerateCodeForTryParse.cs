@@ -14,10 +14,9 @@ public static class GenerateCodeForTryParse
     {
         if (item.ParsingInformation.UnderlyingIsAString)
         {
-            if (item.Config.ParsableForStrings is ParsableForStrings.GenerateMethods or ParsableForStrings.GenerateMethodsAndInterface)
-            {
-                return BuildTryParseMethodForAString(item);
-            }
+            return item.Config.ParsableForStrings is ParsableForStrings.GenerateMethods or ParsableForStrings.GenerateMethodsAndInterface
+                ? BuildTryParseMethodForAString(item)
+                : string.Empty;
         }
 
         if (item.Config.ParsableForPrimitives is not (ParsableForPrimitives.HoistMethods or ParsableForPrimitives.HoistMethodsAndInterfaces))
@@ -223,6 +222,7 @@ public static class GenerateCodeForTryParse
     {
         string qm = item.Nullable.QuestionMarkForOtherReferences;
         string voName = item.VoTypeName;
+        string wrapperFullName = item.WrapperType.FullNameWithGlobalAlias();
         string underlying = item.UnderlyingTypeFullNameWithGlobalAlias;
         string bangForWrapper = item.Nullable.BangForWrapper;
         string maybeNullWhenAttr = item.ParsingInformation.HasMaybeNullWhenAttribute
@@ -238,6 +238,23 @@ public static class GenerateCodeForTryParse
                 }
 
                 """;
+        string normalizeCall = item.NormalizeInputMethod is not null
+            ? $$"""
+                __v = {{wrapperFullName}}.{{item.NormalizeInputMethod.Identifier.Value}}(__v);
+                {{nullCheckForUnderlying}}
+                """
+            : string.Empty;
+        string validateCall = item.ValidateMethod is not null
+            ? $$"""
+                var validation = {{wrapperFullName}}.{{item.ValidateMethod.Identifier.Value}}(__v);
+                if (validation != global::Vogen.Validation.Ok)
+                {
+                    result = default{{bangForWrapper}};
+                    return false;
+                }
+
+                """
+            : string.Empty;
 
         var ret =
             $$"""
@@ -247,9 +264,7 @@ public static class GenerateCodeForTryParse
               {
                   if (__TryParse<{{underlying}}>({{inputParamName}}, provider, out var __v))
                   {
-                      {{nullCheckForUnderlying}}{{Util.GenerateCallToNormalizeMethodIfNeeded(item, "__v")}}
-                      {{GenerateCallToValidationIfNeeded(item, "__v")}}
-                      result = new {{voName}}(__v);
+                      {{nullCheckForUnderlying}}{{normalizeCall}}{{validateCall}}result = new {{voName}}(__v);
                       return true;
                   }
 

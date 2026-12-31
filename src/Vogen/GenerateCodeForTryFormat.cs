@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Text;
 using Analyzer.Utilities.Extensions;
 using Microsoft.CodeAnalysis;
@@ -68,6 +70,11 @@ public static class GenerateCodeForTryFormat
             var primitiveMethod = primitiveSymbol.FindImplementationForInterfaceMember(eachInterfaceMethod) as IMethodSymbol;
             bool forceExplicit = primitiveMethod is null;
 
+            if (forceExplicit && WrapperAlreadyImplementsFormattableMember(wrapperSymbol, eachInterfaceMethod))
+            {
+                continue;
+            }
+
             string hoistMethodFromPrimitive = Hoisting.HoistMethodFromPrimitive(
                 primitiveMethod ?? eachInterfaceMethod, 
                 interfaceSymbol!,
@@ -91,5 +98,91 @@ public static class GenerateCodeForTryFormat
             
             sb.AppendLine(hoistMethodFromPrimitive);
         }
+    }
+
+    private static bool WrapperAlreadyImplementsFormattableMember(
+        INamedTypeSymbol wrapperSymbol,
+        IMethodSymbol interfaceMethod)
+    {
+        if (wrapperSymbol.FindImplementationForInterfaceMember(interfaceMethod) is not null)
+        {
+            return true;
+        }
+
+        // Check public instance methods on the wrapper and its base types.
+        for (INamedTypeSymbol? current = wrapperSymbol;
+             current is not null && current.SpecialType is not (SpecialType.System_Object or SpecialType.System_ValueType);
+             current = current.BaseType)
+        {
+            foreach (IMethodSymbol method in current.GetMembers(interfaceMethod.Name).OfType<IMethodSymbol>())
+            {
+                if (method.IsStatic ||
+                    method.IsGenericMethod ||
+                    method.IsImplicitlyDeclared ||
+                    method.DeclaredAccessibility != Accessibility.Public ||
+                    method.RefKind != RefKind.None)
+                {
+                    continue;
+                }
+
+                if (MatchesFormattableSignature(method, interfaceMethod))
+                {
+                    return true;
+                }
+            }
+        }
+
+        // Check explicit interface implementations declared on the wrapper (including when the user omitted
+        // the interface from their partial declaration so ExplicitInterfaceImplementations is not yet bound).
+        string qualifiedSuffix = $".{interfaceMethod.ContainingType.Name}.{interfaceMethod.Name}";
+        string shortExplicitName = $"{interfaceMethod.ContainingType.Name}.{interfaceMethod.Name}";
+
+        foreach (IMethodSymbol method in wrapperSymbol.GetMembers().OfType<IMethodSymbol>())
+        {
+            if (method.IsStatic || method.MethodKind != MethodKind.ExplicitInterfaceImplementation)
+            {
+                continue;
+            }
+
+            if (method.ExplicitInterfaceImplementations.Any(
+                    impl => SymbolEqualityComparer.Default.Equals(impl, interfaceMethod)))
+            {
+                return true;
+            }
+
+            if (method.ExplicitInterfaceImplementations.IsEmpty &&
+                (method.Name.Equals(shortExplicitName, StringComparison.Ordinal) ||
+                 method.Name.EndsWith(qualifiedSuffix, StringComparison.Ordinal)) &&
+                MatchesFormattableSignature(method, interfaceMethod))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchesFormattableSignature(IMethodSymbol candidate, IMethodSymbol interfaceMethod)
+    {
+        if (!SymbolEqualityComparer.Default.Equals(candidate.ReturnType, interfaceMethod.ReturnType) ||
+            candidate.Parameters.Length != interfaceMethod.Parameters.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < interfaceMethod.Parameters.Length; i++)
+        {
+            IParameterSymbol candidateParam = candidate.Parameters[i];
+            IParameterSymbol interfaceParam = interfaceMethod.Parameters[i];
+
+            if (candidateParam.RefKind != interfaceParam.RefKind ||
+                candidateParam.IsParams != interfaceParam.IsParams ||
+                !SymbolEqualityComparer.Default.Equals(candidateParam.Type, interfaceParam.Type))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

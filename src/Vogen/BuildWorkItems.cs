@@ -292,6 +292,26 @@ internal static class BuildWorkItems
         INamedTypeSymbol closedGeneric = openGeneric.Construct(underlyingType);
         isPubliclyImplemented = MethodDiscovery.DoesPrimitivePubliclyImplementThisInterface(underlyingType, closedGeneric);
 
+        // Static abstract interface members (IParsable<T>, ISpanParsable<T>, IUtf8SpanParsable<T>)
+        // require C# 11 or later.
+        if (languageVersion < LanguageVersion.CSharp11)
+        {
+            return false;
+        }
+
+        // Do not hoist when the underlying type implements IParsable<T?> (annotated nullable TSelf),
+        // which is incompatible with Vogen's non-null underlying invariant and would trigger CS8631.
+        INamedTypeSymbol? implementedInterface = underlyingType.AllInterfaces
+            .FirstOrDefault(i => SymbolEqualityComparer.Default.Equals(i, closedGeneric));
+
+        if (implementedInterface is null ||
+            (implementedInterface.TypeArguments.Length == 1 &&
+             implementedInterface.TypeArguments[0].NullableAnnotation == NullableAnnotation.Annotated))
+        {
+            isPubliclyImplemented = false;
+            return false;
+        }
+
         if (isPubliclyImplemented)
         {
             return true;
@@ -301,9 +321,7 @@ internal static class BuildWorkItems
         // constrained generic forwarding (`where __T : IParsable<__T>`), and only concrete types
         // (structs/classes) are guaranteed to be valid type arguments for static abstract interfaces
         // (interfaces with unimplemented static abstract members trigger CS8920).
-        return languageVersion >= LanguageVersion.CSharp11
-               && underlyingType.TypeKind is TypeKind.Class or TypeKind.Struct
-               && underlyingType.AllInterfaces.Contains(closedGeneric, SymbolEqualityComparer.Default);
+        return underlyingType.TypeKind is TypeKind.Class or TypeKind.Struct;
     }
 
     private static void ThrowIfAnyToStringOverrideOnRecordIsUnsealed(VoTarget target,

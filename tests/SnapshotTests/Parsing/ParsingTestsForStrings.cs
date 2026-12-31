@@ -149,6 +149,40 @@ public class ParsingTestsForStrings
             """);
     }
 
+    [Fact]
+    public Task Generates_nothing_when_ParsableForStrings_is_GenerateNothing()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using Vogen;
+
+                        namespace Whatever;
+
+                        [ValueObject<string>(parsableForStrings: ParsableForStrings.GenerateNothing)]
+                        public partial struct MyVo;
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
+    [Fact]
+    public Task Generates_nothing_when_assembly_default_ParsableForStrings_is_GenerateNothing()
+    {
+        return new SnapshotRunner<ValueObjectGenerator>()
+            .WithSource("""
+                        #nullable enable
+                        using Vogen;
+
+                        [assembly: VogenDefaults(parsableForStrings: ParsableForStrings.GenerateNothing)]
+
+                        namespace Whatever;
+
+                        [ValueObject<string>]
+                        public partial struct MyVo;
+                        """)
+            .RunOnNet8AndGreater();
+    }
+
     private static Task RunTest(string source) =>
         new SnapshotRunner<ValueObjectGenerator>()
             .WithSource(source)

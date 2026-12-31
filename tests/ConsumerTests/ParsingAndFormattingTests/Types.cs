@@ -320,3 +320,61 @@ public readonly partial record struct ExplicitWithUserParseOverrideVo
     public static ExplicitWithUserParseOverrideVo Parse(string s, IFormatProvider? provider) =>
         From(new ExplicitOnlyUnderlying(int.Parse(s, provider) * 10));
 }
+
+public readonly record struct DualPublicAndExplicitUnderlying(int Number) : IParsable<DualPublicAndExplicitUnderlying>
+{
+    public static DualPublicAndExplicitUnderlying Parse(string s, IFormatProvider? provider) => new(1);
+
+    static DualPublicAndExplicitUnderlying IParsable<DualPublicAndExplicitUnderlying>.Parse(string s, IFormatProvider? provider) => new(2);
+
+    public static bool TryParse(
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? s,
+        IFormatProvider? provider,
+        [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out DualPublicAndExplicitUnderlying result)
+    {
+        result = new(1);
+        return s is not null;
+    }
+
+    static bool IParsable<DualPublicAndExplicitUnderlying>.TryParse(
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? s,
+        IFormatProvider? provider,
+        [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out DualPublicAndExplicitUnderlying result)
+    {
+        result = new(2);
+        return s is not null;
+    }
+}
+
+[ValueObject<DualPublicAndExplicitUnderlying>(conversions: Conversions.None)]
+public readonly partial record struct DualPublicAndExplicitVo;
+
+public readonly record struct Utf8OnlyExplicitUnderlying(int Number) : IUtf8SpanParsable<Utf8OnlyExplicitUnderlying>
+{
+    static Utf8OnlyExplicitUnderlying IUtf8SpanParsable<Utf8OnlyExplicitUnderlying>.Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) =>
+        new(int.Parse(utf8Text, provider));
+
+    static bool IUtf8SpanParsable<Utf8OnlyExplicitUnderlying>.TryParse(
+        ReadOnlySpan<byte> utf8Text,
+        IFormatProvider? provider,
+        [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out Utf8OnlyExplicitUnderlying result)
+    {
+        if (int.TryParse(utf8Text, provider, out var n))
+        {
+            result = new(n);
+            return true;
+        }
+
+        result = default;
+        return false;
+    }
+}
+
+[ValueObject<Utf8OnlyExplicitUnderlying>(conversions: Conversions.None)]
+public readonly partial record struct Utf8OnlyExplicitVo;
+
+[ValueObject<System.Numerics.Complex>(conversions: Conversions.None)]
+public readonly partial record struct ComplexVo;
+
+[ValueObject<string>(parsableForStrings: ParsableForStrings.GenerateNothing, conversions: Conversions.None)]
+public partial struct StringVoWithNoParsable;

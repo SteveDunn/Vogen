@@ -23,23 +23,39 @@ internal static class ParsableInterfaceHelpers
             return true;
         }
 
-        // 1. Already satisfied by a public hoisted Parse method emitted by Vogen.
-        foreach (IMethodSymbol hoisted in hoistedPublicParseMethods)
-        {
-            if (MatchesParseSignature(hoisted, inputParameterType, formatProviderType))
-            {
-                return true;
-            }
-        }
-
-        // 2. Already satisfied by a user-provided public static Parse method returning the wrapper type.
+        // 1. Already satisfied by a user-provided public static Parse method returning the wrapper type.
         if (HasPublicStaticParseMethod(item.WrapperType, inputParameterType, formatProviderType))
         {
             return true;
         }
 
-        // 3. Already satisfied by an explicit implementation or interface default implementation on the wrapper type.
-        return HasInterfaceMemberImplementation(item.WrapperType, openInterface, "Parse");
+        // 2. Already satisfied by an explicit implementation or interface default implementation on the wrapper type.
+        if (HasInterfaceMemberImplementation(item.WrapperType, openInterface, "Parse"))
+        {
+            return true;
+        }
+
+        // 3. Already satisfied by a public hoisted Parse method emitted by Vogen,
+        //    provided that public method is actually the underlying type's implementation of this interface member
+        //    (not a separate public overload coexisting with a distinct explicit implementation).
+        ISymbol? underlyingImplementation = FindUnderlyingInterfaceMemberImplementation(
+            item.UnderlyingType,
+            openInterface,
+            "Parse");
+
+        if (underlyingImplementation is not null)
+        {
+            foreach (IMethodSymbol hoisted in hoistedPublicParseMethods)
+            {
+                if (SymbolEqualityComparer.Default.Equals(hoisted, underlyingImplementation) &&
+                    MatchesParseSignature(hoisted, inputParameterType, formatProviderType))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public static bool IsTryParseMethodAlreadySatisfied(
@@ -59,23 +75,54 @@ internal static class ParsableInterfaceHelpers
             return true;
         }
 
-        // 1. Already satisfied by a public hoisted TryParse method emitted by Vogen.
-        foreach (IMethodSymbol hoisted in hoistedPublicTryParseMethods)
-        {
-            if (MatchesHoistedTryParseSignature(hoisted, inputParameterType, formatProviderType))
-            {
-                return true;
-            }
-        }
-
-        // 2. Already satisfied by a user-provided public static TryParse method with out WrapperType.
+        // 1. Already satisfied by a user-provided public static TryParse method with out WrapperType.
         if (HasPublicStaticTryParseMethod(item.WrapperType, inputParameterType, formatProviderType))
         {
             return true;
         }
 
-        // 3. Already satisfied by an explicit implementation or interface default implementation on the wrapper type.
-        return HasInterfaceMemberImplementation(item.WrapperType, openInterface, "TryParse");
+        // 2. Already satisfied by an explicit implementation or interface default implementation on the wrapper type.
+        if (HasInterfaceMemberImplementation(item.WrapperType, openInterface, "TryParse"))
+        {
+            return true;
+        }
+
+        // 3. Already satisfied by a public hoisted TryParse method emitted by Vogen,
+        //    provided that public method is actually the underlying type's implementation of this interface member.
+        ISymbol? underlyingImplementation = FindUnderlyingInterfaceMemberImplementation(
+            item.UnderlyingType,
+            openInterface,
+            "TryParse");
+
+        if (underlyingImplementation is not null)
+        {
+            foreach (IMethodSymbol hoisted in hoistedPublicTryParseMethods)
+            {
+                if (SymbolEqualityComparer.Default.Equals(hoisted, underlyingImplementation) &&
+                    MatchesHoistedTryParseSignature(hoisted, inputParameterType, formatProviderType))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static ISymbol? FindUnderlyingInterfaceMemberImplementation(
+        INamedTypeSymbol underlyingType,
+        INamedTypeSymbol openInterface,
+        string methodName)
+    {
+        INamedTypeSymbol closedInterface = openInterface.Construct(underlyingType);
+        IMethodSymbol? interfaceMethod = closedInterface
+            .GetMembers(methodName)
+            .OfType<IMethodSymbol>()
+            .FirstOrDefault();
+
+        return interfaceMethod is null
+            ? null
+            : underlyingType.FindImplementationForInterfaceMember(interfaceMethod);
     }
 
     private static bool MatchesParseSignature(
@@ -84,6 +131,7 @@ internal static class ParsableInterfaceHelpers
         INamedTypeSymbol formatProviderType) =>
         method.IsStatic &&
         !method.IsGenericMethod &&
+        method.RefKind == RefKind.None &&
         method.Parameters.Length == 2 &&
         method.Parameters[0].RefKind == RefKind.None &&
         !method.Parameters[0].IsParams &&
@@ -98,6 +146,7 @@ internal static class ParsableInterfaceHelpers
         INamedTypeSymbol formatProviderType) =>
         method.IsStatic &&
         !method.IsGenericMethod &&
+        method.RefKind == RefKind.None &&
         method.Parameters.Length == 3 &&
         method.Parameters[0].RefKind == RefKind.None &&
         !method.Parameters[0].IsParams &&

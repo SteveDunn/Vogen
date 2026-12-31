@@ -114,10 +114,9 @@ public static class GenerateCodeForINumber
         if (parameters.WorkItem.LanguageVersion < LanguageVersion.CSharp11)
             return (NumericMode.None, null);
 
-        // INumber<T> requires INumberBase<T>'s NumberStyles Parse/TryParse overloads,
-        // which are only hoisted when the underlying type publicly exposes Parse/TryParse
-        // methods. Types like char implement INumber<char> with explicit-only Parse/TryParse
-        // overloads, so we skip INumber generation for them.
+        // INumber<T> / INumberBase<T> generation relies on publicly hoisted Parse/TryParse
+        // overloads (including INumberBase<T>'s NumberStyles overloads). Skip types whose
+        // IParsable<T> implementation is not public (such as char).
         if (!parameters.WorkItem.ParsingInformation.UnderlyingPubliclyImplementsIParsable)
             return (NumericMode.None, null);
 
