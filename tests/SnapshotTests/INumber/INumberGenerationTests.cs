@@ -146,8 +146,9 @@ public class INumberGenerationTests
     [Fact]
     public Task Char_does_not_generate_INumber_because_IParsable_is_explicit_only()
     {
-        // char implements INumber<char> but its IParsable<char> is explicit-only,
-        // so Vogen cannot hoist Parse/TryParse and correctly skips generation.
+        // char implements INumber<char>, but its INumberBase<char> NumberStyles Parse/TryParse
+        // overloads are explicit-only (not publicly hoisted), so INumber generation is still skipped
+        // even though IParsable/ISpanParsable/IUtf8SpanParsable are hoisted explicitly.
         string source = """
                         using Vogen;
                         namespace Whatever;

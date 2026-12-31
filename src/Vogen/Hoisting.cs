@@ -27,11 +27,12 @@ public static class Hoisting
         IMethodSymbol methodSymbol,
         INamedTypeSymbol interfaceSymbol,
         Func<string, string, string> bodyBuilder,
-        IMethodSymbol? signatureSource = null)
+        IMethodSymbol? signatureSource = null,
+        bool forceExplicit = false)
     {
         var sb = new StringBuilder();
 
-        bool isExplicitInterfaceImplementation = methodSymbol.IsImplementationOfAnyExplicitInterfaceMember();
+        bool isExplicitInterfaceImplementation = forceExplicit || methodSymbol.IsImplementationOfAnyExplicitInterfaceMember();
 
         bool emitNullableAware = signatureSource is not null;
 
@@ -55,7 +56,10 @@ public static class Hoisting
         string returnTypeText = signatureSource is not null
             ? signatureSource.ReturnType.ToDisplayString(DisplayFormats.SymbolFormatWhenNullabilityIsOn)
             : methodSymbol.ReturnType.ToDisplayString() ?? string.Empty;
-        sb.Append($"{accessibility} {returnTypeText} {methodSymbol.Name}(");
+        string methodName = forceExplicit
+            ? $"{interfaceSymbol.FullNameWithGlobalAlias()}.{methodSymbol.Name}"
+            : methodSymbol.Name;
+        sb.Append($"{accessibility} {returnTypeText} {methodName}(");
 
         // Append parameters with attributes, types, and modifiers
         var parameters = new List<string>();

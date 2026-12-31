@@ -123,7 +123,7 @@ public class ParsingInformation
     
     public required List<IMethodSymbol> ParseMethodsOnThePrimitive { get; init; }
 
-    public bool PrimitiveHasNoParseOrTryParseMethods => TryParseMethodsOnThePrimitive.Count == 00 && ParseMethodsOnThePrimitive.Count == 0;
+    public bool PrimitiveHasNoParseOrTryParseMethods => TryParseMethodsOnThePrimitive.Count == 0 && ParseMethodsOnThePrimitive.Count == 0;
 
     public required bool UnderlyingIsAString { get; init; }
     
@@ -135,7 +135,26 @@ public class ParsingInformation
     public required bool UnderlyingDerivesFromISpanParsable { get; init; }
     
     public required bool UnderlyingDerivesFromIUtf8SpanParsable { get; init; }
+
+    public required bool UnderlyingPubliclyImplementsIParsable { get; init; }
+
     public required INamedTypeSymbol? IFormatProviderType { get; init; }
+
+    public INamedTypeSymbol? IParsableOfT { get; init; }
+
+    public INamedTypeSymbol? ISpanParsableOfT { get; init; }
+
+    public INamedTypeSymbol? IUtf8SpanParsableOfT { get; init; }
+
+    public INamedTypeSymbol? StringType { get; init; }
+
+    public INamedTypeSymbol? ReadOnlySpanOfCharType { get; init; }
+
+    public INamedTypeSymbol? ReadOnlySpanOfByteType { get; init; }
+
+    public bool HasNotNullWhenAttribute { get; init; }
+
+    public bool HasMaybeNullWhenAttribute { get; init; }
 }
 
 public class ToStringInformation

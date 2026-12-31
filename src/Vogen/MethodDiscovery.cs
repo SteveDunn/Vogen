@@ -308,7 +308,22 @@ internal static class MethodDiscovery
         {
             if (eachMember is IMethodSymbol s)
             {
+                if (!s.IsStatic || s.IsGenericMethod)
+                {
+                    continue;
+                }
+
+                if (s.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal)
+                {
+                    continue;
+                }
+
                 var ps = s.GetParameters();
+
+                if (ps.Length == 0)
+                {
+                    continue;
+                }
 
                 if (s.ReturnType.Name != nameof(Boolean))
                 {
@@ -365,6 +380,16 @@ internal static class MethodDiscovery
         {
             if (eachMember is IMethodSymbol s)
             {
+                if (!s.IsStatic || s.IsGenericMethod)
+                {
+                    continue;
+                }
+
+                if (s.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal)
+                {
+                    continue;
+                }
+
                 if(!SymbolEqualityComparer.Default.Equals(primitiveSymbol, s.ReturnType))
                 {
                     continue;
@@ -435,7 +460,9 @@ internal static class MethodDiscovery
     {
         ISymbol? implementation = symbol.FindImplementationForInterfaceMember(soughtMethod);
 
-        return implementation?.DeclaredAccessibility is not Accessibility.Private;
+        return implementation is not null
+               && implementation.DeclaredAccessibility is not Accessibility.Private
+               && SymbolEqualityComparer.Default.Equals(implementation.ContainingType, symbol);
     }
 
     private static bool CannotGoFurtherInHierarchy(INamedTypeSymbol baseType) => 

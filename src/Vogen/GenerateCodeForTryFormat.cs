@@ -66,14 +66,10 @@ public static class GenerateCodeForTryFormat
         foreach (var eachInterfaceMethod in interfaceSymbol.GetJustMethods())
         {
             var primitiveMethod = primitiveSymbol.FindImplementationForInterfaceMember(eachInterfaceMethod) as IMethodSymbol;
-        
-            if (primitiveMethod is null)
-            {
-                continue;
-            }
+            bool forceExplicit = primitiveMethod is null;
 
             string hoistMethodFromPrimitive = Hoisting.HoistMethodFromPrimitive(
-                primitiveMethod, 
+                primitiveMethod ?? eachInterfaceMethod, 
                 interfaceSymbol!,
                 (valueAccessor, parameterNames) =>
                 {
@@ -90,7 +86,8 @@ public static class GenerateCodeForTryFormat
 
                     return "return default!";
                 },
-                signatureSource: parameters.WorkItem.LanguageVersion >= LanguageVersion.CSharp8 ? eachInterfaceMethod : null);
+                signatureSource: parameters.WorkItem.LanguageVersion >= LanguageVersion.CSharp8 ? eachInterfaceMethod : null,
+                forceExplicit: forceExplicit);
             
             sb.AppendLine(hoistMethodFromPrimitive);
         }
