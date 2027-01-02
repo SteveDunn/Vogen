@@ -19,6 +19,6 @@ If `IParsable<>` is not available, e.g., in versions before .NET 7, then the int
 <note>
 Beginning with V4.0, the behaviour of `TryParse` has changed. In previous versions, `TryParse` would throw a `ValueObjectValidationException`. 
 With hindsight, this doesn't make sense and doesn't fit in with the idiomatic use of the `TryParse` pattern.
-Also changed is that by default, a value object wrapping a string will automatically implement `IParsable<T>`.
+Also changed is that by default, a value object wrapping a string will automatically implement `IParsable`.
 </note>
 
