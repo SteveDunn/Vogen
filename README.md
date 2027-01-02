@@ -630,3 +630,10 @@ Thanks to all the people who have contributed!
 I took a lot of inspiration from [Andrew Lock's](https://github.com/andrewlock) [StronglyTypedId](https://github.com/andrewlock/StronglyTypedId).
 
 I also got some great ideas from [Gérald Barré's](https://github.com/meziantou) [Meziantou.Analyzer](https://github.com/meziantou/Meziantou.Analyzer)
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+See [CODE_SIGNING.md](CODE_SIGNING.md) for full details on team roles, build provenance, and privacy policy.
+

@@ -143,3 +143,10 @@ The next most common scenario is using a VO to represent a string:
 | UsingStringNatively      | 204.4 ns |  8.09 ns | 0.44 ns |  1.00 |     256 B |
 | UsingValueObjectAsClass  | 250.7 ns | 29.97 ns | 1.64 ns |  1.23 |     328 B |
 | UsingValueObjectAsStruct | 248.9 ns | 18.82 ns | 1.03 ns |  1.22 |     304 B |
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+See the [Code Signing Policy](https://github.com/SteveDunn/Vogen/blob/main/CODE_SIGNING.md) for full details on team roles, build provenance, and privacy policy.
+
