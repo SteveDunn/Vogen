@@ -86,12 +86,12 @@ internal static class GenerateEfCoreTypes
                   public __CLASS_PREFIX__EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
                       : base(
                           vo => vo.Value,
-        __WHEN_INNER__                                                                      value => VOTYPE.__Deserialize(value),
-        __WHEN_OUTER__                                                                      value => Deserialize(value),
+                          value => Deserialize(value),
                         mappingHints
                       ) { }
         
-        __WHEN_OUTER__      static VOTYPE Deserialize(VOUNDERLYINGTYPE value) => UnsafeDeserialize(default, value);
+        __WHEN_INNER__      public static VOTYPE Deserialize(VOUNDERLYINGTYPE value) => VOTYPE.__Deserialize(value);
+        __WHEN_OUTER__      public static VOTYPE Deserialize(VOUNDERLYINGTYPE value) => UnsafeDeserialize(default, value);
         __WHEN_OUTER__ 
         __WHEN_OUTER__      [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
         __WHEN_OUTER__      static extern VOTYPE UnsafeDeserialize(VOTYPE @this, VOUNDERLYINGTYPE value);      
@@ -107,11 +107,11 @@ internal static class GenerateEfCoreTypes
                 public __CLASS_PREFIX__EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
                     : base(
                         vo => global::System.Text.Json.JsonSerializer.Serialize(vo.Value, default(global::System.Text.Json.JsonSerializerOptions)),
-        __WHEN_INNER__            text => VOTYPE.__Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<VOUNDERLYINGTYPE>(text, default(global::System.Text.Json.JsonSerializerOptions))),
-        __WHEN_OUTER__            text => ProxyForCall__Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<VOUNDERLYINGTYPE>(text, default(global::System.Text.Json.JsonSerializerOptions))),
+                        text => Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<VOUNDERLYINGTYPE>(text, default(global::System.Text.Json.JsonSerializerOptions))),
                         mappingHints
                     ) { }
-        __WHEN_OUTER__  static VOTYPE ProxyForCall__Deserialize(VOUNDERLYINGTYPE value) => Call__Deserialize(default, value);
+        __WHEN_INNER__  public static VOTYPE Deserialize(VOUNDERLYINGTYPE value) => VOTYPE.__Deserialize(value);
+        __WHEN_OUTER__  public static VOTYPE Deserialize(VOUNDERLYINGTYPE value) => Call__Deserialize(default, value);
         __WHEN_OUTER__ 
         __WHEN_OUTER__  [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
         __WHEN_OUTER__  static extern VOTYPE Call__Deserialize(VOTYPE @this, VOUNDERLYINGTYPE value);      
@@ -125,11 +125,11 @@ internal static class GenerateEfCoreTypes
                 {
                     public __CLASS_PREFIX__EfCoreValueComparer() : base(
                         (left, right) => DoCompare(left, right), 
-                        instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                        instance => DoGetHashCode(instance)) 
                     { 
                     }
                     
-                    static bool DoCompare(VOTYPE left, VOTYPE right)
+                    public static bool DoCompare(VOTYPE left, VOTYPE right)
                     {
                         // if neither are initialized, then they're equal
                         if(!left.IsInitialized() && !right.IsInitialized()) return true;
@@ -137,6 +137,8 @@ internal static class GenerateEfCoreTypes
         __WHEN_INNER__                return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);
         __WHEN_OUTER__                return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
                     }
+
+                    public static int DoGetHashCode(VOTYPE instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
         __WHEN_OUTER__ private static VOUNDERLYINGTYPE UnderlyingValue(VOTYPE i) => UnsafeValueField(__NEEDS_REF__ i);
         __WHEN_OUTER__
         __WHEN_OUTER__  [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -150,12 +152,11 @@ internal static class GenerateEfCoreTypes
                                                                {
                                                                    public __CLASS_PREFIX__EfCoreValueComparer() : base(
                                                                        (left, right) => DoCompare(left, right), 
-                                                        __WHEN_INNER__                instance => instance.IsInitialized() ? instance._value.GetHashCode() : 0) 
-                                                        __WHEN_OUTER__                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+                                                                       instance => DoGetHashCode(instance)) 
                                                                    { 
                                                                    }
                                                                        
-                                                                   static bool DoCompare(VOTYPE left, VOTYPE right)
+                                                                   public static bool DoCompare(VOTYPE left, VOTYPE right)
                                                                    {
                                                                        // if both null, then they're equal
                                                                        if (left is null) return right is null;
@@ -171,7 +172,10 @@ internal static class GenerateEfCoreTypes
                                                                        
                                                         __WHEN_INNER__                return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);            
                                                         __WHEN_OUTER__                return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-                                                                   }                
+                                                                   }
+
+                                                        __WHEN_INNER__     public static int DoGetHashCode(VOTYPE instance) => instance.IsInitialized() ? instance._value.GetHashCode() : 0;
+                                                        __WHEN_OUTER__     public static int DoGetHashCode(VOTYPE instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
                                                         __WHEN_OUTER__ private static VOUNDERLYINGTYPE UnderlyingValue(VOTYPE i) => UnsafeValueField(__NEEDS_REF__ i);
                                                         __WHEN_OUTER__
                                                         __WHEN_OUTER__  [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

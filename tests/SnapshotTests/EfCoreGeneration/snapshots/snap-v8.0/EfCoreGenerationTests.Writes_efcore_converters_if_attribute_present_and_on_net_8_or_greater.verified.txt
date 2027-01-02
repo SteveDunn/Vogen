@@ -91,11 +91,11 @@ public partial class EfCoreConverters
           public Vo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Foo.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Foo.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Foo.Vo1 UnsafeDeserialize(Foo.Vo1 @this, System.Int32 value);      
@@ -104,17 +104,19 @@ public partial class EfCoreConverters
         {
             public Vo1EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Foo.Vo1 left, Foo.Vo1 right)
+            public static bool DoCompare(Foo.Vo1 left, Foo.Vo1 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Foo.Vo1 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Foo.Vo1 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -173,11 +175,11 @@ public partial class EfCoreConverters
           public Vo2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Foo.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static Foo.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Foo.Vo2 UnsafeDeserialize(Foo.Vo2 @this, System.String value);      
@@ -186,17 +188,19 @@ public partial class EfCoreConverters
         {
             public Vo2EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Foo.Vo2 left, Foo.Vo2 right)
+            public static bool DoCompare(Foo.Vo2 left, Foo.Vo2 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Foo.Vo2 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.String UnderlyingValue(Foo.Vo2 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -255,11 +259,11 @@ public partial class EfCoreConverters
           public Vo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Bar.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Bar.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Bar.Vo1 UnsafeDeserialize(Bar.Vo1 @this, System.Int32 value);      
@@ -268,17 +272,19 @@ public partial class EfCoreConverters
         {
             public Vo1EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Bar.Vo1 left, Bar.Vo1 right)
+            public static bool DoCompare(Bar.Vo1 left, Bar.Vo1 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Bar.Vo1 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Bar.Vo1 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -337,11 +343,11 @@ public partial class EfCoreConverters
           public Vo2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Bar.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static Bar.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Bar.Vo2 UnsafeDeserialize(Bar.Vo2 @this, System.String value);      
@@ -350,17 +356,19 @@ public partial class EfCoreConverters
         {
             public Vo2EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Bar.Vo2 left, Bar.Vo2 right)
+            public static bool DoCompare(Bar.Vo2 left, Bar.Vo2 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Bar.Vo2 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.String UnderlyingValue(Bar.Vo2 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -469,11 +477,11 @@ public partial class EfCoreConverters
           public Vo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Foo.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Foo.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Foo.Vo1 UnsafeDeserialize(Foo.Vo1 @this, System.Int32 value);      
@@ -482,17 +490,19 @@ public partial class EfCoreConverters
         {
             public Vo1EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Foo.Vo1 left, Foo.Vo1 right)
+            public static bool DoCompare(Foo.Vo1 left, Foo.Vo1 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Foo.Vo1 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Foo.Vo1 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -551,11 +561,11 @@ public partial class EfCoreConverters
           public Vo2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Foo.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static Foo.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Foo.Vo2 UnsafeDeserialize(Foo.Vo2 @this, System.String value);      
@@ -564,17 +574,19 @@ public partial class EfCoreConverters
         {
             public Vo2EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Foo.Vo2 left, Foo.Vo2 right)
+            public static bool DoCompare(Foo.Vo2 left, Foo.Vo2 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Foo.Vo2 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.String UnderlyingValue(Foo.Vo2 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -633,11 +645,11 @@ public partial class EfCoreConverters
           public Vo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Bar.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Bar.Vo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Bar.Vo1 UnsafeDeserialize(Bar.Vo1 @this, System.Int32 value);      
@@ -646,17 +658,19 @@ public partial class EfCoreConverters
         {
             public Vo1EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Bar.Vo1 left, Bar.Vo1 right)
+            public static bool DoCompare(Bar.Vo1 left, Bar.Vo1 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Bar.Vo1 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Bar.Vo1 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -715,11 +729,11 @@ public partial class EfCoreConverters
           public Vo2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Bar.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static Bar.Vo2 Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Bar.Vo2 UnsafeDeserialize(Bar.Vo2 @this, System.String value);      
@@ -728,17 +742,19 @@ public partial class EfCoreConverters
         {
             public Vo2EfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(Bar.Vo2 left, Bar.Vo2 right)
+            public static bool DoCompare(Bar.Vo2 left, Bar.Vo2 right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(Bar.Vo2 instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.String UnderlyingValue(Bar.Vo2 i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

@@ -88,11 +88,11 @@ public partial class EfCoreConverters
           public escapedTestspublic_partial_record_classConversions_NonestringEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static @class.escapedTestspublic_partial_record_classConversions_Nonestring Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static @class.escapedTestspublic_partial_record_classConversions_Nonestring Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern @class.escapedTestspublic_partial_record_classConversions_Nonestring UnsafeDeserialize(@class.escapedTestspublic_partial_record_classConversions_Nonestring @this, System.String value);      
@@ -101,11 +101,11 @@ public partial class EfCoreConverters
        {
            public escapedTestspublic_partial_record_classConversions_NonestringEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@class.escapedTestspublic_partial_record_classConversions_Nonestring left, @class.escapedTestspublic_partial_record_classConversions_Nonestring right)
+           public static bool DoCompare(@class.escapedTestspublic_partial_record_classConversions_Nonestring left, @class.escapedTestspublic_partial_record_classConversions_Nonestring right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -120,7 +120,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@class.escapedTestspublic_partial_record_classConversions_Nonestring instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.String UnderlyingValue(@class.escapedTestspublic_partial_record_classConversions_Nonestring i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

@@ -574,18 +574,20 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             {
             }
 
-            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble.__Deserialize(value), mappingHints)
+            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => Deserialize(value), mappingHints)
             {
             }
+
+            public static escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble Deserialize(System.Double value) => escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble.__Deserialize(value);
         }
 
         public class EfCoreValueComparer : global::Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble>
         {
-            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => instance.IsInitialized() ? instance._value.GetHashCode() : 0)
+            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => DoGetHashCode(instance))
             {
             }
 
-            static bool DoCompare(escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble left, escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble right)
+            public static bool DoCompare(escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble left, escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble right)
             {
                 // if both null, then they're equal
                 if (left is null)
@@ -601,6 +603,8 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
                     return true;
                 return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);
             }
+
+            public static int DoGetHashCode(escapedTestspublic_sealed_partial_classConversions_NewtonsoftJson___Conversions_SystemTextJson___Conversions_EfCoreValueConverter___Conversions_DapperTypeHandler___Conversions_LinqToDbValueConverterdouble instance) => instance.IsInitialized() ? instance._value.GetHashCode() : 0;
         }
 
 #nullable restore
