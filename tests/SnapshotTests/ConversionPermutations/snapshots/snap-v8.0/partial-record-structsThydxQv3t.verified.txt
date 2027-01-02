@@ -726,24 +726,28 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             {
             }
 
-            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => MyIntVo.__Deserialize(value), mappingHints)
+            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => Deserialize(value), mappingHints)
             {
             }
+
+            public static MyIntVo Deserialize(System.Int32 value) => MyIntVo.__Deserialize(value);
         }
 
         public class EfCoreValueComparer : global::Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<MyIntVo>
         {
-            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => instance.IsInitialized() ? instance.GetHashCode() : 0)
+            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => DoGetHashCode(instance))
             {
             }
 
-            static bool DoCompare(MyIntVo left, MyIntVo right)
+            public static bool DoCompare(MyIntVo left, MyIntVo right)
             {
                 // if neither are initialized, then they're equal
                 if (!left.IsInitialized() && !right.IsInitialized())
                     return true;
                 return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);
             }
+
+            public static int DoGetHashCode(MyIntVo instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
         }
 
 #nullable restore

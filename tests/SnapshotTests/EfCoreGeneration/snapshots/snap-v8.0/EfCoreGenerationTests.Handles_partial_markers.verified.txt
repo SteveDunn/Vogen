@@ -90,11 +90,11 @@ internal partial class EfCoreConverters
           public UserIdEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Whatever.UserId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Whatever.UserId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Whatever.UserId UnsafeDeserialize(Whatever.UserId @this, System.Int32 value);      
@@ -103,11 +103,11 @@ internal partial class EfCoreConverters
        {
            public UserIdEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(Whatever.UserId left, Whatever.UserId right)
+           public static bool DoCompare(Whatever.UserId left, Whatever.UserId right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -122,7 +122,9 @@ internal partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(Whatever.UserId instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Whatever.UserId i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -181,11 +183,11 @@ internal partial class EfCoreConverters
           public CustomerIdEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Whatever.CustomerId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Whatever.CustomerId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Whatever.CustomerId UnsafeDeserialize(Whatever.CustomerId @this, System.Int32 value);      
@@ -194,11 +196,11 @@ internal partial class EfCoreConverters
        {
            public CustomerIdEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(Whatever.CustomerId left, Whatever.CustomerId right)
+           public static bool DoCompare(Whatever.CustomerId left, Whatever.CustomerId right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -213,7 +215,9 @@ internal partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(Whatever.CustomerId instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Whatever.CustomerId i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -272,11 +276,11 @@ internal partial class EfCoreConverters
           public AnotherUserIdEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Whatever.AnotherUserId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Whatever.AnotherUserId Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Whatever.AnotherUserId UnsafeDeserialize(Whatever.AnotherUserId @this, System.Int32 value);      
@@ -285,11 +289,11 @@ internal partial class EfCoreConverters
        {
            public AnotherUserIdEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(Whatever.AnotherUserId left, Whatever.AnotherUserId right)
+           public static bool DoCompare(Whatever.AnotherUserId left, Whatever.AnotherUserId right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -304,7 +308,9 @@ internal partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(Whatever.AnotherUserId instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Whatever.AnotherUserId i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

@@ -88,11 +88,11 @@ public partial class EfCoreConverters
           public escapedTestspublic_partial_structConversions_NonebyteEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static @class.escapedTestspublic_partial_structConversions_Nonebyte Deserialize(System.Byte value) => UnsafeDeserialize(default, value);
+      public static @class.escapedTestspublic_partial_structConversions_Nonebyte Deserialize(System.Byte value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern @class.escapedTestspublic_partial_structConversions_Nonebyte UnsafeDeserialize(@class.escapedTestspublic_partial_structConversions_Nonebyte @this, System.Byte value);      
@@ -101,17 +101,19 @@ public partial class EfCoreConverters
         {
             public escapedTestspublic_partial_structConversions_NonebyteEfCoreValueComparer() : base(
                 (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? instance.GetHashCode() : 0) 
+                instance => DoGetHashCode(instance)) 
             { 
             }
             
-            static bool DoCompare(@class.escapedTestspublic_partial_structConversions_Nonebyte left, @class.escapedTestspublic_partial_structConversions_Nonebyte right)
+            public static bool DoCompare(@class.escapedTestspublic_partial_structConversions_Nonebyte left, @class.escapedTestspublic_partial_structConversions_Nonebyte right)
             {
                 // if neither are initialized, then they're equal
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                 
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));
             }
+
+            public static int DoGetHashCode(@class.escapedTestspublic_partial_structConversions_Nonebyte instance) => instance.IsInitialized() ? instance.GetHashCode() : 0;
  private static System.Byte UnderlyingValue(@class.escapedTestspublic_partial_structConversions_Nonebyte i) => UnsafeValueField(ref i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

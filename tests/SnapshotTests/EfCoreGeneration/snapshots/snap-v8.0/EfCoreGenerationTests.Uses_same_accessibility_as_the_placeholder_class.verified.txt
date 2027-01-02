@@ -88,11 +88,11 @@ public partial class EfCoreConverters
           public MyVo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Namespace1.MyVo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Namespace1.MyVo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Namespace1.MyVo1 UnsafeDeserialize(Namespace1.MyVo1 @this, System.Int32 value);      
@@ -101,11 +101,11 @@ public partial class EfCoreConverters
        {
            public MyVo1EfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(Namespace1.MyVo1 left, Namespace1.MyVo1 right)
+           public static bool DoCompare(Namespace1.MyVo1 left, Namespace1.MyVo1 right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -120,7 +120,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(Namespace1.MyVo1 instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Namespace1.MyVo1 i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -226,11 +228,11 @@ internal partial class EfCoreConverters
           public MyVo1EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static Namespace2.MyVo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static Namespace2.MyVo1 Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern Namespace2.MyVo1 UnsafeDeserialize(Namespace2.MyVo1 @this, System.Int32 value);      
@@ -239,11 +241,11 @@ internal partial class EfCoreConverters
        {
            public MyVo1EfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(Namespace2.MyVo1 left, Namespace2.MyVo1 right)
+           public static bool DoCompare(Namespace2.MyVo1 left, Namespace2.MyVo1 right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -258,7 +260,9 @@ internal partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(Namespace2.MyVo1 instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(Namespace2.MyVo1 i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -969,18 +973,20 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             {
             }
 
-            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => MyVo1.__Deserialize(value), mappingHints)
+            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => Deserialize(value), mappingHints)
             {
             }
+
+            public static MyVo1 Deserialize(System.Int32 value) => MyVo1.__Deserialize(value);
         }
 
         public class EfCoreValueComparer : global::Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<MyVo1>
         {
-            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => instance.IsInitialized() ? instance._value.GetHashCode() : 0)
+            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => DoGetHashCode(instance))
             {
             }
 
-            static bool DoCompare(MyVo1 left, MyVo1 right)
+            public static bool DoCompare(MyVo1 left, MyVo1 right)
             {
                 // if both null, then they're equal
                 if (left is null)
@@ -996,6 +1002,8 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
                     return true;
                 return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);
             }
+
+            public static int DoGetHashCode(MyVo1 instance) => instance.IsInitialized() ? instance._value.GetHashCode() : 0;
         }
 
 #nullable restore
@@ -1720,18 +1728,20 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
             {
             }
 
-            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => MyVo1.__Deserialize(value), mappingHints)
+            public EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null) : base(vo => vo.Value, value => Deserialize(value), mappingHints)
             {
             }
+
+            public static MyVo1 Deserialize(System.Int32 value) => MyVo1.__Deserialize(value);
         }
 
         public class EfCoreValueComparer : global::Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<MyVo1>
         {
-            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => instance.IsInitialized() ? instance._value.GetHashCode() : 0)
+            public EfCoreValueComparer() : base((left, right) => DoCompare(left, right), instance => DoGetHashCode(instance))
             {
             }
 
-            static bool DoCompare(MyVo1 left, MyVo1 right)
+            public static bool DoCompare(MyVo1 left, MyVo1 right)
             {
                 // if both null, then they're equal
                 if (left is null)
@@ -1747,6 +1757,8 @@ private readonly global::System.Diagnostics.StackTrace _stackTrace  = null!;
                     return true;
                 return left.IsInitialized() && right.IsInitialized() && left._value.Equals(right._value);
             }
+
+            public static int DoGetHashCode(MyVo1 instance) => instance.IsInitialized() ? instance._value.GetHashCode() : 0;
         }
 
 #nullable restore

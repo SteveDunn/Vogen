@@ -89,10 +89,10 @@ public partial class EfCoreConverters
         public escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
             : base(
                 vo => global::System.Text.Json.JsonSerializer.Serialize(vo.Value, default(global::System.Text.Json.JsonSerializerOptions)),
-            text => ProxyForCall__Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@class.@record.@struct.@float.event2>(text, default(global::System.Text.Json.JsonSerializerOptions))),
+                text => Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@class.@record.@struct.@float.event2>(text, default(global::System.Text.Json.JsonSerializerOptions))),
                 mappingHints
             ) { }
-  static @class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 ProxyForCall__Deserialize(@class.@record.@struct.@float.event2 value) => Call__Deserialize(default, value);
+  public static @class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 Deserialize(@class.@record.@struct.@float.event2 value) => Call__Deserialize(default, value);
  
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
   static extern @class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 Call__Deserialize(@class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 @this, @class.@record.@struct.@float.event2 value);      
@@ -101,11 +101,11 @@ public partial class EfCoreConverters
        {
            public escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2EfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 left, @class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 right)
+           public static bool DoCompare(@class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 left, @class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -120,7 +120,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static @class.@record.@struct.@float.event2 UnderlyingValue(@class.escapedTestspublic_sealed_partial_recordConversions_Nonerecord__struct__float__event2 i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]

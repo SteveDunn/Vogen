@@ -14,7 +14,8 @@
       "samples\\MultiTarget\\MultiTarget.csproj",
       "samples\\ExampleExtensions\\ExampleExtensions.csproj",
       "samples\\NewtonsoftJsonExample\\NewtonsoftJsonExample.Dtos\\NewtonsoftJsonExample.Dtos.csproj",
-      "samples\\NewtonsoftJsonExample\\NewtonsoftJsonExample.Converters\\NewtonsoftJsonExample.Converters.csproj"
+      "samples\\NewtonsoftJsonExample\\NewtonsoftJsonExample.Converters\\NewtonsoftJsonExample.Converters.csproj",
+      "samples\\EfCoreNativeAotSample\\EfCoreNativeAotSample.csproj"
     ]
   }
 }

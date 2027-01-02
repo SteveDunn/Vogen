@@ -89,11 +89,11 @@ public partial class EfCoreConverters
           public classFromEscapedNamespaceEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static @double.classFromEscapedNamespace Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static @double.classFromEscapedNamespace Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern @double.classFromEscapedNamespace UnsafeDeserialize(@double.classFromEscapedNamespace @this, System.Int32 value);      
@@ -102,11 +102,11 @@ public partial class EfCoreConverters
        {
            public classFromEscapedNamespaceEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@double.classFromEscapedNamespace left, @double.classFromEscapedNamespace right)
+           public static bool DoCompare(@double.classFromEscapedNamespace left, @double.classFromEscapedNamespace right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -121,7 +121,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@double.classFromEscapedNamespace instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(@double.classFromEscapedNamespace i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -181,10 +183,10 @@ public partial class EfCoreConverters
         public classFromEscapedNamespaceWithReservedUnderlyingTypeEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
             : base(
                 vo => global::System.Text.Json.JsonSerializer.Serialize(vo.Value, default(global::System.Text.Json.JsonSerializerOptions)),
-            text => ProxyForCall__Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@double.@decimal>(text, default(global::System.Text.Json.JsonSerializerOptions))),
+                text => Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@double.@decimal>(text, default(global::System.Text.Json.JsonSerializerOptions))),
                 mappingHints
             ) { }
-  static @double.classFromEscapedNamespaceWithReservedUnderlyingType ProxyForCall__Deserialize(@double.@decimal value) => Call__Deserialize(default, value);
+  public static @double.classFromEscapedNamespaceWithReservedUnderlyingType Deserialize(@double.@decimal value) => Call__Deserialize(default, value);
  
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
   static extern @double.classFromEscapedNamespaceWithReservedUnderlyingType Call__Deserialize(@double.classFromEscapedNamespaceWithReservedUnderlyingType @this, @double.@decimal value);      
@@ -193,11 +195,11 @@ public partial class EfCoreConverters
        {
            public classFromEscapedNamespaceWithReservedUnderlyingTypeEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@double.classFromEscapedNamespaceWithReservedUnderlyingType left, @double.classFromEscapedNamespaceWithReservedUnderlyingType right)
+           public static bool DoCompare(@double.classFromEscapedNamespaceWithReservedUnderlyingType left, @double.classFromEscapedNamespaceWithReservedUnderlyingType right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -212,7 +214,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@double.classFromEscapedNamespaceWithReservedUnderlyingType instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static @double.@decimal UnderlyingValue(@double.classFromEscapedNamespaceWithReservedUnderlyingType i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -320,11 +324,11 @@ public partial class EfCoreConverters
           public classEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static @bool.@byte.@short.@float.@object.@class Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
+      public static @bool.@byte.@short.@float.@object.@class Deserialize(System.Int32 value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern @bool.@byte.@short.@float.@object.@class UnsafeDeserialize(@bool.@byte.@short.@float.@object.@class @this, System.Int32 value);      
@@ -333,11 +337,11 @@ public partial class EfCoreConverters
        {
            public classEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@bool.@byte.@short.@float.@object.@class left, @bool.@byte.@short.@float.@object.@class right)
+           public static bool DoCompare(@bool.@byte.@short.@float.@object.@class left, @bool.@byte.@short.@float.@object.@class right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -352,7 +356,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@bool.@byte.@short.@float.@object.@class instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.Int32 UnderlyingValue(@bool.@byte.@short.@float.@object.@class i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -411,11 +417,11 @@ public partial class EfCoreConverters
           public eventEfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
               : base(
                   vo => vo.Value,
-                                                                      value => Deserialize(value),
+                  value => Deserialize(value),
                 mappingHints
               ) { }
 
-      static @bool.@byte.@short.@float.@object.@event Deserialize(System.String value) => UnsafeDeserialize(default, value);
+      public static @bool.@byte.@short.@float.@object.@event Deserialize(System.String value) => UnsafeDeserialize(default, value);
  
       [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
       static extern @bool.@byte.@short.@float.@object.@event UnsafeDeserialize(@bool.@byte.@short.@float.@object.@event @this, System.String value);      
@@ -424,11 +430,11 @@ public partial class EfCoreConverters
        {
            public eventEfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@bool.@byte.@short.@float.@object.@event left, @bool.@byte.@short.@float.@object.@event right)
+           public static bool DoCompare(@bool.@byte.@short.@float.@object.@event left, @bool.@byte.@short.@float.@object.@event right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -443,7 +449,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@bool.@byte.@short.@float.@object.@event instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static System.String UnderlyingValue(@bool.@byte.@short.@float.@object.@event i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
@@ -503,10 +511,10 @@ public partial class EfCoreConverters
         public event2EfCoreValueConverter(global::Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints mappingHints = null)
             : base(
                 vo => global::System.Text.Json.JsonSerializer.Serialize(vo.Value, default(global::System.Text.Json.JsonSerializerOptions)),
-            text => ProxyForCall__Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@record.@struct.@float.@decimal>(text, default(global::System.Text.Json.JsonSerializerOptions))),
+                text => Deserialize(global::System.Text.Json.JsonSerializer.Deserialize<@record.@struct.@float.@decimal>(text, default(global::System.Text.Json.JsonSerializerOptions))),
                 mappingHints
             ) { }
-  static @bool.@byte.@short.@float.@object.event2 ProxyForCall__Deserialize(@record.@struct.@float.@decimal value) => Call__Deserialize(default, value);
+  public static @bool.@byte.@short.@float.@object.event2 Deserialize(@record.@struct.@float.@decimal value) => Call__Deserialize(default, value);
  
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__Deserialize")]
   static extern @bool.@byte.@short.@float.@object.event2 Call__Deserialize(@bool.@byte.@short.@float.@object.event2 @this, @record.@struct.@float.@decimal value);      
@@ -515,11 +523,11 @@ public partial class EfCoreConverters
        {
            public event2EfCoreValueComparer() : base(
                (left, right) => DoCompare(left, right), 
-                instance => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0) 
+               instance => DoGetHashCode(instance)) 
            { 
            }
                
-           static bool DoCompare(@bool.@byte.@short.@float.@object.event2 left, @bool.@byte.@short.@float.@object.event2 right)
+           public static bool DoCompare(@bool.@byte.@short.@float.@object.event2 left, @bool.@byte.@short.@float.@object.event2 right)
            {
                // if both null, then they're equal
                if (left is null) return right is null;
@@ -534,7 +542,9 @@ public partial class EfCoreConverters
                 if(!left.IsInitialized() && !right.IsInitialized()) return true;
                
                 return left.IsInitialized() && right.IsInitialized() && UnderlyingValue(left).Equals(UnderlyingValue(right));            
-           }                
+           }
+
+     public static int DoGetHashCode(@bool.@byte.@short.@float.@object.event2 instance) => instance.IsInitialized() ? UnderlyingValue(instance).GetHashCode() : 0;
  private static @record.@struct.@float.@decimal UnderlyingValue(@bool.@byte.@short.@float.@object.event2 i) => UnsafeValueField( i);
 
   [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_value")]
