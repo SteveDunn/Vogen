@@ -29,18 +29,13 @@ public static class GenerateCodeForIParsableInterfaceDeclarations
             {
                 return string.Empty;
             }
-
-            if (parsingInformation.PrimitiveHasNoParseOrTryParseMethods)
-            {
-                return string.Empty;
-            }
         }
         
         StringBuilder sb = new StringBuilder();
 
         IEnumerable<string> interfaces = isUnderlyingAString
             ? _allInterfacesForAString
-            : GetInterfacesImplementedPubliclyOnThePrimitive(item.ParsingInformation);
+            : GetInterfacesImplementedOnThePrimitive(item.ParsingInformation);
         
         foreach (var i in interfaces)
         {
@@ -51,12 +46,11 @@ public static class GenerateCodeForIParsableInterfaceDeclarations
     }
 
     /// <summary>
-    /// Gets the interfaces implemented publicly on the primitive. It excludes interfaces that are implemented privately,
-    /// for instance, bool implements the static Parse and TryParse methods privately from `IParsable`
+    /// Gets the parsable interfaces implemented by the underlying type (publicly, explicitly, or via static default interface methods).
     /// </summary>
     /// <param name="parsingInformation"></param>
     /// <returns></returns>
-    private static IEnumerable<string> GetInterfacesImplementedPubliclyOnThePrimitive(ParsingInformation parsingInformation)
+    private static IEnumerable<string> GetInterfacesImplementedOnThePrimitive(ParsingInformation parsingInformation)
     {
         if (parsingInformation.UnderlyingDerivesFromIParsable || parsingInformation.UnderlyingIsAString)
         {

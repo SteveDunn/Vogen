@@ -308,14 +308,31 @@ internal static class MethodDiscovery
         {
             if (eachMember is IMethodSymbol s)
             {
-                var ps = s.GetParameters();
-
-                if (s.ReturnType.Name != nameof(Boolean))
+                if (!s.IsStatic || s.IsGenericMethod)
                 {
                     continue;
                 }
 
-                if (!SymbolEqualityComparer.Default.Equals(ps[ps.Length-1].Type, primitiveSymbol))
+                if (s.DeclaredAccessibility != Accessibility.Public)
+                {
+                    continue;
+                }
+
+                var ps = s.GetParameters();
+
+                if (ps.Length < 2)
+                {
+                    continue;
+                }
+
+                if (s.ReturnType.SpecialType != SpecialType.System_Boolean)
+                {
+                    continue;
+                }
+
+                IParameterSymbol lastParameter = ps[ps.Length - 1];
+                if (lastParameter.RefKind != RefKind.Out ||
+                    !SymbolEqualityComparer.Default.Equals(lastParameter.Type, primitiveSymbol))
                 {
                     continue;
                 }
@@ -365,6 +382,16 @@ internal static class MethodDiscovery
         {
             if (eachMember is IMethodSymbol s)
             {
+                if (!s.IsStatic || s.IsGenericMethod)
+                {
+                    continue;
+                }
+
+                if (s.DeclaredAccessibility != Accessibility.Public)
+                {
+                    continue;
+                }
+
                 if(!SymbolEqualityComparer.Default.Equals(primitiveSymbol, s.ReturnType))
                 {
                     continue;
@@ -435,7 +462,9 @@ internal static class MethodDiscovery
     {
         ISymbol? implementation = symbol.FindImplementationForInterfaceMember(soughtMethod);
 
-        return implementation?.DeclaredAccessibility is not Accessibility.Private;
+        return implementation is not null
+               && implementation.DeclaredAccessibility is not Accessibility.Private
+               && SymbolEqualityComparer.Default.Equals(implementation.ContainingType, symbol);
     }
 
     private static bool CannotGoFurtherInHierarchy(INamedTypeSymbol baseType) => 

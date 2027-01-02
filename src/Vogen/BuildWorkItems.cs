@@ -164,7 +164,7 @@ internal static class BuildWorkItems
             IsTheUnderlyingAValueType = isTheUnderlyingAValueType,
             IsTheWrapperAValueType = isWrapperAValueType,
             
-            ParsingInformation = BuildParsingInformation(underlyingType, vogenKnownSymbols),
+            ParsingInformation = BuildParsingInformation(voSymbolInformation, underlyingType, vogenKnownSymbols, languageVersion),
             //FormattableInformation = BuildFormattableInformation(underlyingType, vogenKnownSymbols),
             ToStringInformation = BuildToStringInformation(underlyingType),
             Config = config,
@@ -210,16 +210,52 @@ internal static class BuildWorkItems
         return nullableContext.HasFlag(NullableContext.AnnotationsEnabled);
     }
 
-    private static ParsingInformation BuildParsingInformation(INamedTypeSymbol underlyingType, VogenKnownSymbols vogenKnownSymbols)
+    private static ParsingInformation BuildParsingInformation(
+        INamedTypeSymbol wrapperType,
+        INamedTypeSymbol underlyingType,
+        VogenKnownSymbols vogenKnownSymbols,
+        LanguageVersion languageVersion)
     {
+        bool canHoistIParsable = CanHoistGenericParsableInterface(
+            underlyingType,
+            vogenKnownSymbols.IParsableOfT,
+            languageVersion,
+            out bool publiclyImplementsIParsable);
+
+        bool canHoistISpanParsable = CanHoistGenericParsableInterface(
+            underlyingType,
+            vogenKnownSymbols.ISpanParsableOfT,
+            languageVersion,
+            out _);
+
+        bool canHoistIUtf8SpanParsable = CanHoistGenericParsableInterface(
+            underlyingType,
+            vogenKnownSymbols.IUtf8SpanParsableOfT,
+            languageVersion,
+            out _);
+
+        Compilation compilation = vogenKnownSymbols.Compilation;
+        INamedTypeSymbol? readOnlySpanOfT = vogenKnownSymbols.ReadOnlySpanOfT;
+
         ParsingInformation parsingInformation = new()
         {
             UnderlyingIsAString = underlyingType.SpecialType == SpecialType.System_String,
             IParsableIsAvailable = vogenKnownSymbols.IParsableOfT is not null,
             IFormatProviderType = vogenKnownSymbols.IFormatProvider,
-            UnderlyingDerivesFromISpanParsable = DoesPubliclyImplementGenericInterface(underlyingType, vogenKnownSymbols.ISpanParsableOfT),
-            UnderlyingDerivesFromIParsable = DoesPubliclyImplementGenericInterface(underlyingType, vogenKnownSymbols.IParsableOfT),
-            UnderlyingDerivesFromIUtf8SpanParsable = DoesPubliclyImplementGenericInterface(underlyingType, vogenKnownSymbols.IUtf8SpanParsableOfT),
+            IParsableOfT = vogenKnownSymbols.IParsableOfT,
+            ISpanParsableOfT = vogenKnownSymbols.ISpanParsableOfT,
+            IUtf8SpanParsableOfT = vogenKnownSymbols.IUtf8SpanParsableOfT,
+            StringType = compilation.GetSpecialType(SpecialType.System_String),
+            ReadOnlySpanOfCharType = readOnlySpanOfT?.Construct(compilation.GetSpecialType(SpecialType.System_Char)),
+            ReadOnlySpanOfByteType = readOnlySpanOfT?.Construct(compilation.GetSpecialType(SpecialType.System_Byte)),
+            HasNotNullWhenAttribute = vogenKnownSymbols.NotNullWhenAttribute is { } notNullWhen &&
+                                      compilation.IsSymbolAccessibleWithin(notNullWhen, wrapperType),
+            HasMaybeNullWhenAttribute = vogenKnownSymbols.MaybeNullWhenAttribute is { } maybeNullWhen &&
+                                        compilation.IsSymbolAccessibleWithin(maybeNullWhen, wrapperType),
+            UnderlyingDerivesFromISpanParsable = canHoistISpanParsable,
+            UnderlyingDerivesFromIParsable = canHoistIParsable,
+            UnderlyingDerivesFromIUtf8SpanParsable = canHoistIUtf8SpanParsable,
+            UnderlyingPubliclyImplementsIParsable = publiclyImplementsIParsable,
             
             TryParseMethodsOnThePrimitive = MethodDiscovery.FindTryParseMethodsOnThePrimitive(underlyingType).ToList(),
             ParseMethodsOnThePrimitive = MethodDiscovery.FindParseMethodsOnThePrimitive(underlyingType).ToList(),
@@ -241,10 +277,51 @@ internal static class BuildWorkItems
         return info;
     }
 
-    private static bool DoesPubliclyImplementGenericInterface(INamedTypeSymbol underlyingType, INamedTypeSymbol? openGeneric)
+    private static bool CanHoistGenericParsableInterface(
+        INamedTypeSymbol underlyingType,
+        INamedTypeSymbol? openGeneric,
+        LanguageVersion languageVersion,
+        out bool isPubliclyImplemented)
     {
-        INamedTypeSymbol? closedGeneric = openGeneric?.Construct(underlyingType);
-        return MethodDiscovery.DoesPrimitivePubliclyImplementThisInterface(underlyingType, closedGeneric);
+        if (openGeneric is null)
+        {
+            isPubliclyImplemented = false;
+            return false;
+        }
+
+        INamedTypeSymbol closedGeneric = openGeneric.Construct(underlyingType);
+        isPubliclyImplemented = MethodDiscovery.DoesPrimitivePubliclyImplementThisInterface(underlyingType, closedGeneric);
+
+        // Static abstract interface members (IParsable<T>, ISpanParsable<T>, IUtf8SpanParsable<T>)
+        // require C# 11 or later.
+        if (languageVersion < LanguageVersion.CSharp11)
+        {
+            return false;
+        }
+
+        // Do not hoist when the underlying type implements IParsable<T?> (annotated nullable TSelf),
+        // which is incompatible with Vogen's non-null underlying invariant and would trigger CS8631.
+        INamedTypeSymbol? implementedInterface = underlyingType.AllInterfaces
+            .FirstOrDefault(i => SymbolEqualityComparer.Default.Equals(i, closedGeneric));
+
+        if (implementedInterface is null ||
+            (implementedInterface.TypeArguments.Length == 1 &&
+             implementedInterface.TypeArguments[0].NullableAnnotation == NullableAnnotation.Annotated))
+        {
+            isPubliclyImplemented = false;
+            return false;
+        }
+
+        if (isPubliclyImplemented)
+        {
+            return true;
+        }
+
+        // Explicit interface implementations and static default interface methods require C# 11+
+        // constrained generic forwarding (`where __T : IParsable<__T>`), and only concrete types
+        // (structs/classes) are guaranteed to be valid type arguments for static abstract interfaces
+        // (interfaces with unimplemented static abstract members trigger CS8920).
+        return underlyingType.TypeKind is TypeKind.Class or TypeKind.Struct;
     }
 
     private static void ThrowIfAnyToStringOverrideOnRecordIsUnsealed(VoTarget target,

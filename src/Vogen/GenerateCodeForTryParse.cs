@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Vogen;
 
@@ -13,10 +14,9 @@ public static class GenerateCodeForTryParse
     {
         if (item.ParsingInformation.UnderlyingIsAString)
         {
-            if (item.Config.ParsableForStrings is ParsableForStrings.GenerateMethods or ParsableForStrings.GenerateMethodsAndInterface)
-            {
-                return BuildTryParseMethodForAString(item);
-            }
+            return item.Config.ParsableForStrings is ParsableForStrings.GenerateMethods or ParsableForStrings.GenerateMethodsAndInterface
+                ? BuildTryParseMethodForAString(item)
+                : string.Empty;
         }
 
         if (item.Config.ParsableForPrimitives is not (ParsableForPrimitives.HoistMethods or ParsableForPrimitives.HoistMethodsAndInterfaces))
@@ -33,16 +33,18 @@ public static class GenerateCodeForTryParse
                 item.UserProvidedOverloads.TryParseMethods,
                 item).ToList();
 
-            if (methodsToWrite.Count == 0)
-            {
-                return string.Empty;
-            }
-
             StringBuilder sb = new StringBuilder();
                 
             foreach (var eachSymbol in methodsToWrite)
             {
                 BuildHoistedTryParseMethod(eachSymbol, sb, item);
+            }
+
+            if (item.Config.ParsableForPrimitives == ParsableForPrimitives.HoistMethodsAndInterfaces &&
+                item.ParsingInformation.IParsableIsAvailable &&
+                item.LanguageVersion >= LanguageVersion.CSharp11)
+            {
+                BuildExplicitParsableTryParseMethodsIfNeeded(methodsToWrite, sb, item);
             }
 
             return sb.ToString();
@@ -145,6 +147,134 @@ public static class GenerateCodeForTryParse
                       result = default{{item.Nullable.BangForWrapper}};
                       return false;
                   }
+              """;
+
+        sb.AppendLine(ret);
+    }
+
+    private static void BuildExplicitParsableTryParseMethodsIfNeeded(
+        List<IMethodSymbol> hoistedPublicTryParseMethods,
+        StringBuilder sb,
+        VoWorkItem item)
+    {
+        ParsingInformation parsingInfo = item.ParsingInformation;
+
+        if (parsingInfo.UnderlyingDerivesFromIParsable &&
+            !ParsableInterfaceHelpers.IsTryParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.IParsableOfT,
+                parsingInfo.StringType,
+                hoistedPublicTryParseMethods))
+        {
+            string qm = item.Nullable.QuestionMarkForOtherReferences;
+            string notNullWhenAttr = parsingInfo.HasNotNullWhenAttribute
+                ? "[global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] "
+                : string.Empty;
+            BuildExplicitTryParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.IParsable",
+                inputParameterPrefix: notNullWhenAttr,
+                inputType: $"global::System.String{qm}",
+                inputParamName: "s");
+        }
+
+        if (parsingInfo.UnderlyingDerivesFromISpanParsable &&
+            !ParsableInterfaceHelpers.IsTryParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.ISpanParsableOfT,
+                parsingInfo.ReadOnlySpanOfCharType,
+                hoistedPublicTryParseMethods))
+        {
+            BuildExplicitTryParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.ISpanParsable",
+                inputParameterPrefix: string.Empty,
+                inputType: "global::System.ReadOnlySpan<global::System.Char>",
+                inputParamName: "s");
+        }
+
+        if (parsingInfo.UnderlyingDerivesFromIUtf8SpanParsable &&
+            !ParsableInterfaceHelpers.IsTryParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.IUtf8SpanParsableOfT,
+                parsingInfo.ReadOnlySpanOfByteType,
+                hoistedPublicTryParseMethods))
+        {
+            BuildExplicitTryParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.IUtf8SpanParsable",
+                inputParameterPrefix: string.Empty,
+                inputType: "global::System.ReadOnlySpan<global::System.Byte>",
+                inputParamName: "utf8Text");
+        }
+    }
+
+    private static void BuildExplicitTryParseMethod(
+        StringBuilder sb,
+        VoWorkItem item,
+        string interfaceFullName,
+        string inputParameterPrefix,
+        string inputType,
+        string inputParamName)
+    {
+        string qm = item.Nullable.QuestionMarkForOtherReferences;
+        string voName = item.VoTypeName;
+        string wrapperFullName = item.WrapperType.FullNameWithGlobalAlias();
+        string underlying = item.UnderlyingTypeFullNameWithGlobalAlias;
+        string bangForWrapper = item.Nullable.BangForWrapper;
+        string maybeNullWhenAttr = item.ParsingInformation.HasMaybeNullWhenAttribute
+            ? "[global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] "
+            : string.Empty;
+        string nullCheckForUnderlying = item.IsTheUnderlyingAValueType
+            ? string.Empty
+            : $$"""
+                if (__v is null)
+                {
+                    result = default{{bangForWrapper}};
+                    return false;
+                }
+
+                """;
+        string normalizeCall = item.NormalizeInputMethod is not null
+            ? $$"""
+                __v = {{wrapperFullName}}.{{item.NormalizeInputMethod.Identifier.Value}}(__v);
+                {{nullCheckForUnderlying}}
+                """
+            : string.Empty;
+        string validateCall = item.ValidateMethod is not null
+            ? $$"""
+                var validation = {{wrapperFullName}}.{{item.ValidateMethod.Identifier.Value}}(__v);
+                if (validation != global::Vogen.Validation.Ok)
+                {
+                    result = default{{bangForWrapper}};
+                    return false;
+                }
+
+                """
+            : string.Empty;
+
+        var ret =
+            $$"""
+
+              /// <inheritdoc />
+              static global::System.Boolean {{interfaceFullName}}<{{voName}}>.TryParse({{inputParameterPrefix}}{{inputType}} {{inputParamName}}, global::System.IFormatProvider{{qm}} provider, {{maybeNullWhenAttr}}out {{voName}} result)
+              {
+                  if (__TryParse<{{underlying}}>({{inputParamName}}, provider, out var __v))
+                  {
+                      {{nullCheckForUnderlying}}{{normalizeCall}}{{validateCall}}result = new {{voName}}(__v);
+                      return true;
+                  }
+
+                  result = default{{bangForWrapper}};
+                  return false;
+
+                  static global::System.Boolean __TryParse<__T>({{inputParameterPrefix}}{{inputType}} __{{inputParamName}}, global::System.IFormatProvider{{qm}} __provider, {{maybeNullWhenAttr}}out __T __result)
+                      where __T : {{interfaceFullName}}<__T> =>
+                      __T.TryParse(__{{inputParamName}}, __provider, out __result);
+              }
               """;
 
         sb.AppendLine(ret);

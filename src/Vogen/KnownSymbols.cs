@@ -44,6 +44,12 @@ public class KnownSymbols(Compilation compilation)
     public INamedTypeSymbol? IFormatProvider => GetOrResolveType("System.IFormatProvider", ref _IFormatProvider);
     private Option<INamedTypeSymbol?> _IFormatProvider;
 
+    public INamedTypeSymbol? NotNullWhenAttribute => GetOrResolveType("System.Diagnostics.CodeAnalysis.NotNullWhenAttribute", ref _NotNullWhenAttribute);
+    private Option<INamedTypeSymbol?> _NotNullWhenAttribute;
+
+    public INamedTypeSymbol? MaybeNullWhenAttribute => GetOrResolveType("System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute", ref _MaybeNullWhenAttribute);
+    private Option<INamedTypeSymbol?> _MaybeNullWhenAttribute;
+
     public INamedTypeSymbol? IConvertible => GetOrResolveType("System.IConvertible", ref _IConvertible);
     private Option<INamedTypeSymbol?> _IConvertible;
 

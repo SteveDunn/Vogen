@@ -114,11 +114,10 @@ public static class GenerateCodeForINumber
         if (parameters.WorkItem.LanguageVersion < LanguageVersion.CSharp11)
             return (NumericMode.None, null);
 
-        // INumber<T> requires IParsable<T> and ISpanParsable<T>. We can only fulfill
-        // those requirements if the underlying type publicly exposes Parse/TryParse
-        // methods (so Vogen can hoist them). Types like char implement INumber<char>
-        // but their IParsable implementation is explicit-only and not hoistable.
-        if (!parameters.WorkItem.ParsingInformation.UnderlyingDerivesFromIParsable)
+        // INumber<T> / INumberBase<T> generation relies on publicly hoisted Parse/TryParse
+        // overloads (including INumberBase<T>'s NumberStyles overloads). Skip types whose
+        // IParsable<T> implementation is not public (such as char).
+        if (!parameters.WorkItem.ParsingInformation.UnderlyingPubliclyImplementsIParsable)
             return (NumericMode.None, null);
 
         if (parameters.WorkItem.Config.NumericsGeneration != NumericsGeneration.Generate)

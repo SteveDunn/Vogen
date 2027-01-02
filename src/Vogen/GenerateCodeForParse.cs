@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Vogen;
 
@@ -34,17 +35,19 @@ internal static class GenerateCodeForParse
         {
             var methodsToWrite = 
                 FilterOutUserSuppliedParseMethods(item.ParsingInformation.ParseMethodsOnThePrimitive, item.UserProvidedOverloads.ParseMethods).ToList();
-                
-            if (methodsToWrite.Count == 0)
-            {
-                return string.Empty;
-            }
 
             StringBuilder sb = new StringBuilder();
                 
             foreach (var eachSymbol in methodsToWrite)
             {
                 BuildParseMethod(eachSymbol, sb, item);
+            }
+
+            if (item.Config.ParsableForPrimitives == ParsableForPrimitives.HoistMethodsAndInterfaces &&
+                item.ParsingInformation.IParsableIsAvailable &&
+                item.LanguageVersion >= LanguageVersion.CSharp11)
+            {
+                BuildExplicitParsableParseMethodsIfNeeded(methodsToWrite, sb, item);
             }
 
             return sb.ToString();
@@ -147,6 +150,88 @@ internal static class GenerateCodeForParse
               {
                   var r = {{item.UnderlyingTypeFullNameWithGlobalAlias}}.Parse({{parameterNames}});
                   return From(r{{item.Nullable.BangForUnderlying}});
+              }
+              """;
+
+        sb.AppendLine(ret);
+    }
+
+    private static void BuildExplicitParsableParseMethodsIfNeeded(
+        List<IMethodSymbol> hoistedPublicParseMethods,
+        StringBuilder sb,
+        VoWorkItem item)
+    {
+        ParsingInformation parsingInfo = item.ParsingInformation;
+
+        if (parsingInfo.UnderlyingDerivesFromIParsable &&
+            !ParsableInterfaceHelpers.IsParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.IParsableOfT,
+                parsingInfo.StringType,
+                hoistedPublicParseMethods))
+        {
+            BuildExplicitParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.IParsable",
+                inputType: "global::System.String",
+                inputParamName: "s");
+        }
+
+        if (parsingInfo.UnderlyingDerivesFromISpanParsable &&
+            !ParsableInterfaceHelpers.IsParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.ISpanParsableOfT,
+                parsingInfo.ReadOnlySpanOfCharType,
+                hoistedPublicParseMethods))
+        {
+            BuildExplicitParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.ISpanParsable",
+                inputType: "global::System.ReadOnlySpan<global::System.Char>",
+                inputParamName: "s");
+        }
+
+        if (parsingInfo.UnderlyingDerivesFromIUtf8SpanParsable &&
+            !ParsableInterfaceHelpers.IsParseMethodAlreadySatisfied(
+                item,
+                parsingInfo.IUtf8SpanParsableOfT,
+                parsingInfo.ReadOnlySpanOfByteType,
+                hoistedPublicParseMethods))
+        {
+            BuildExplicitParseMethod(
+                sb,
+                item,
+                interfaceFullName: "global::System.IUtf8SpanParsable",
+                inputType: "global::System.ReadOnlySpan<global::System.Byte>",
+                inputParamName: "utf8Text");
+        }
+    }
+
+    private static void BuildExplicitParseMethod(
+        StringBuilder sb,
+        VoWorkItem item,
+        string interfaceFullName,
+        string inputType,
+        string inputParamName)
+    {
+        string qm = item.Nullable.QuestionMarkForOtherReferences;
+        string voName = item.VoTypeName;
+        string underlying = item.UnderlyingTypeFullNameWithGlobalAlias;
+
+        var ret =
+            $$"""
+
+              /// <inheritdoc />
+              static {{voName}} {{interfaceFullName}}<{{voName}}>.Parse({{inputType}} {{inputParamName}}, global::System.IFormatProvider{{qm}} provider)
+              {
+                  var r = __Parse<{{underlying}}>({{inputParamName}}, provider);
+                  return From(r);
+
+                  static __T __Parse<__T>({{inputType}} __{{inputParamName}}, global::System.IFormatProvider{{qm}} __provider)
+                      where __T : {{interfaceFullName}}<__T> =>
+                      __T.Parse(__{{inputParamName}}, __provider);
               }
               """;
 

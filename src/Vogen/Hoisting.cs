@@ -27,21 +27,29 @@ public static class Hoisting
         IMethodSymbol methodSymbol,
         INamedTypeSymbol interfaceSymbol,
         Func<string, string, string> bodyBuilder,
-        IMethodSymbol? signatureSource = null)
+        IMethodSymbol? signatureSource = null,
+        bool forceExplicit = false)
     {
         var sb = new StringBuilder();
 
-        bool isExplicitInterfaceImplementation = methodSymbol.IsImplementationOfAnyExplicitInterfaceMember();
+        bool isExplicitInterfaceImplementation = forceExplicit || methodSymbol.IsImplementationOfAnyExplicitInterfaceMember();
 
         bool emitNullableAware = signatureSource is not null;
 
-        var inheritDocRef = isExplicitInterfaceImplementation
-            ? interfaceSymbol.ToString()
-            : methodSymbol.OriginalDefinition.ToString()!
-                .Replace("<", "{")
-                .Replace(">", "}");
+        if (forceExplicit)
+        {
+            sb.AppendLine("/// <inheritdoc />");
+        }
+        else
+        {
+            var inheritDocRef = isExplicitInterfaceImplementation
+                ? interfaceSymbol.ToString()
+                : methodSymbol.OriginalDefinition.ToString()!
+                    .Replace("<", "{")
+                    .Replace(">", "}");
 
-        sb.AppendLine($"""/// <inheritdoc cref="{inheritDocRef}"/>""");
+            sb.AppendLine($"""/// <inheritdoc cref="{inheritDocRef}"/>""");
+        }
 
         // Append method attributes, ignoring NullableAttribute
         foreach (var attribute in methodSymbol.GetAttributesExcludingNullableAttribute())
@@ -55,7 +63,10 @@ public static class Hoisting
         string returnTypeText = signatureSource is not null
             ? signatureSource.ReturnType.ToDisplayString(DisplayFormats.SymbolFormatWhenNullabilityIsOn)
             : methodSymbol.ReturnType.ToDisplayString() ?? string.Empty;
-        sb.Append($"{accessibility} {returnTypeText} {methodSymbol.Name}(");
+        string methodName = forceExplicit
+            ? $"{interfaceSymbol.FullNameWithGlobalAlias()}.{methodSymbol.Name}"
+            : methodSymbol.Name;
+        sb.Append($"{accessibility} {returnTypeText} {methodName}(");
 
         // Append parameters with attributes, types, and modifiers
         var parameters = new List<string>();
@@ -94,8 +105,12 @@ public static class Hoisting
 
         string parameterNames = string.Join(", ", nameAndRefKinds.Select(x => $"{x.RefKind} {x.Name}"));
 
+        string interfaceDisplayName = forceExplicit
+            ? interfaceSymbol.FullNameWithGlobalAlias()
+            : interfaceSymbol.EscapedFullName();
+
         string valueAccessor = isExplicitInterfaceImplementation
-            ? $"(Value as {interfaceSymbol.EscapedFullName()}){(emitNullableAware ? "!" : string.Empty)}"
+            ? $"(Value as {interfaceDisplayName}){(emitNullableAware ? "!" : string.Empty)}"
             : "Value";
 
         string body = $$"""
